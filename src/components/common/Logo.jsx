@@ -31,7 +31,7 @@ export default function Logo({ variant = "default", className = "" }) {
           Foliopath <span className="text-[#00A86B]">360</span>
         </span>
         <span className="text-[9px] font-semibold tracking-widest text-slate-500 uppercase mt-0.5">
-          Learn. Anywhere. Grow.
+          Learn. Grow. Go Beyond.
         </span>
       </div>
     </div>

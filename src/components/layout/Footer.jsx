@@ -60,7 +60,7 @@ export default function Footer() {
         >
           <p>&copy; {new Date().getFullYear()} Foliopath 360 Inc. All rights reserved.</p>
           <p className="tracking-widest uppercase">
-            Learn. Anywhere. Grow. Everywhere.
+            Learn. Grow. Go Beyond.
           </p>
         </div>
       </div>

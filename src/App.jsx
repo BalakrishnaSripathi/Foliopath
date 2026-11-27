@@ -22,12 +22,10 @@ import CourseDetail from "./pages/student/CourseDetail";
 import Catalog from "./pages/Catalog";
 import KitDetail from "./pages/KitDetail";
 import StudentShell from "./pages/student/StudentShell";
-import StudentDashboard from "./pages/student/StudentDashboard";
-import StudentProgrammingQuestions from "./pages/student/StudentProgrammingQuestions";
+import StudentPortal from "./pages/student/portal/StudentPortal";
 import CartPage from "./pages/student/CartPage";
 import CheckoutPage from "./pages/student/CheckoutPage";
 import EnrollmentSuccessPage from "./pages/student/EnrollmentSuccessPage";
-import StudentInvoicesPage from "./pages/student/StudentInvoicesPage";
 import LearningStateSync from "./components/LearningStateSync";
 
 function HomeRedirect() {
@@ -159,21 +157,8 @@ function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<StudentDashboard />} />
-            <Route path="my-courses" element={<StudentDashboard />} />
-            <Route path="my-courses/:courseId" element={<StudentDashboard />} />
-            <Route path="lessons/:moduleId/:lessonId" element={<StudentDashboard />} />
-            <Route path="mock-tests/:mockTestId" element={<StudentDashboard />} />
-            <Route path="mock-tests/:mockTestId/result" element={<StudentDashboard />} />
-            <Route path="interview-kits" element={<StudentDashboard />} />
-            <Route path="programming-questions" element={<StudentProgrammingQuestions />} />
-            <Route path="programming-questions/:questionId" element={<StudentProgrammingQuestions />} />
-            <Route path="progress" element={<StudentDashboard />} />
-            <Route path="certificates" element={<StudentDashboard />} />
-            <Route path="payments" element={<StudentInvoicesPage />} />
-            <Route path="invoices" element={<StudentInvoicesPage />} />
-            <Route path="notifications" element={<StudentDashboard />} />
-            <Route path="settings" element={<StudentDashboard />} />
+            <Route index element={<StudentPortal />} />
+            <Route path="*" element={<StudentPortal />} />
           </Route>
 
           {/* Legacy /my-courses redirect */}
@@ -185,7 +170,7 @@ function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<StudentDashboard />} />
+            <Route index element={<StudentPortal />} />
           </Route>
 
           {/* Cart & Profile */}
