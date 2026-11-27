@@ -5,11 +5,19 @@ import api from "./axios";
 // POST /api/payments/create-order  { orderId? }
 // Creates (or reuses) the Razorpay order. If orderId is omitted the
 // backend picks the student's most recent pending order.
-export const createRazorpayOrder = (orderId = null) => {
-  return api.post("/api/payments/create-order", orderId ? { orderId } : {});
+export const createRazorpayOrder = (orderId = null, forceNew = true) => {
+  return api.post("/api/payments/create-order", {
+    ...(orderId ? { orderId } : {}),
+    forceNew,
+  });
 };
 
 // POST /api/payments/verify
+// GET /api/payments/status/{orderId} - re-check authoritative payment state
+export const getPaymentStatus = (orderId) => {
+  return api.get(`/api/payments/status/${orderId}`);
+};
+
 export const verifyPayment = ({
   razorpayOrderId,
   razorpayPaymentId,
@@ -49,27 +57,54 @@ export const loadRazorpayScript = () => {
 /**
  * Full payment flow: create Razorpay order -> open Checkout -> verify.
  *
- * Resolves with PaymentResultResponse on success; rejects if the
- * checkout is dismissed or the gateway/verification fails.
+ * Resolves with PaymentResultResponse (including a PENDING status that must
+ * be re-checked); rejects if checkout is dismissed or verification fails.
  */
-export const payOrder = ({ orderId = null, prefill = {} } = {}) => {
+export const payOrder = ({
+  orderId = null,
+  prefill = {},
+  forceNew = true,
+} = {}) => {
   return loadRazorpayScript().then(() =>
-    createRazorpayOrder(orderId).then(({ data: rzp }) => {
+    createRazorpayOrder(orderId, forceNew).then(({ data: rzp }) => {
+      const key = String(rzp?.razorpayKeyId || "").trim();
+      const razorpayOrderId = String(rzp?.razorpayOrderId || "").trim();
+      const amount = Number(rzp?.amountInPaise);
+
+      if (!/^rzp_(test|live)_/.test(key)) {
+        throw new Error(
+          "Razorpay key is not configured correctly. Please check RAZORPAY_KEY_ID on the server."
+        );
+      }
+      if (!razorpayOrderId.startsWith("order_")) {
+        throw new Error(
+          "Razorpay could not create a payment order. Please try again."
+        );
+      }
+      if (!Number.isInteger(amount) || amount <= 0) {
+        throw new Error("The payable amount is invalid. Please try again.");
+      }
+
+      const safePrefill = {
+        ...(prefill.name ? { name: String(prefill.name).trim() } : {}),
+        ...(prefill.email ? { email: String(prefill.email).trim() } : {}),
+      };
+
       return new Promise((resolve, reject) => {
         const checkout = new window.Razorpay({
-          key: rzp.razorpayKeyId,
-          amount: rzp.amountInPaise,
-          currency: rzp.currency || "INR",
+          key,
+          amount,
+          currency: String(rzp.currency || "INR").toUpperCase(),
           name: "Foliopath360",
           description: `Order ${rzp.orderNumber}`,
-          order_id: rzp.razorpayOrderId,
-          prefill,
+          order_id: razorpayOrderId,
+          prefill: safePrefill,
           theme: { color: "#00A86B" },
           modal: {
             ondismiss: () =>
               reject(
                 new Error(
-                  "Payment was cancelled before completion. You can retry from your orders."
+                  "Payment was cancelled before completion. Return to checkout to retry."
                 )
               ),
           },

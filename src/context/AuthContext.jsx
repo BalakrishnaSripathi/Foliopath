@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { logout as logoutApi } from "../api/authService";
+import { refreshAccessToken } from "../api/axios";
 
 const AuthContext = createContext(null);
 
@@ -10,17 +11,40 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem("accessToken");
-    const storedRole = localStorage.getItem("role");
-    const storedUser = localStorage.getItem("user");
-    if (storedToken) {
-      setToken(storedToken);
-      setRole(storedRole);
-      if (storedUser) {
-        try { setUser(JSON.parse(storedUser)); } catch { /* ignore */ }
+    const handleAuthCleared = () => {
+      setToken(null);
+      setRole(null);
+      setUser(null);
+    };
+    window.addEventListener("auth:cleared", handleAuthCleared);
+    return () => window.removeEventListener("auth:cleared", handleAuthCleared);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const initialize = async () => {
+      const storedToken = localStorage.getItem("accessToken");
+      const storedRole = localStorage.getItem("role");
+      const storedUser = localStorage.getItem("user");
+      if (storedToken) {
+        setToken(storedToken);
+        setRole(storedRole);
+        if (storedUser) {
+          try { setUser(JSON.parse(storedUser)); } catch { /* ignore */ }
+        }
       }
-    }
-    setLoading(false);
+      if (storedToken && localStorage.getItem("refreshToken")) {
+        try {
+          const refreshed = await refreshAccessToken();
+          if (!cancelled) setToken(refreshed.accessToken);
+        } catch {
+          if (!cancelled) setLoading(false);
+        }
+      }
+      if (!cancelled) setLoading(false);
+    };
+    initialize();
+    return () => { cancelled = true; };
   }, []);
 
   const loginUser = (loginData) => {

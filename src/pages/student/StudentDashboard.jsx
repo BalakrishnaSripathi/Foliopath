@@ -41,7 +41,6 @@ import {
 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { getMyEnrollments, getEnrollment, enrollInCourse, getCourseModuleProgress } from "../../api/enrollmentService";
-import { getMyLearningActivity } from "../../api/studentService";
 import {
   getPublishedCourses,
   getCourseById,
@@ -51,8 +50,7 @@ import {
   getCourseModules,
 } from "../../api/courseService";
 import { addToCart, addKitToCart } from "../../api/cartService";
-import { checkoutCart } from "../../api/orderService";
-import { payOrder } from "../../api/paymentService";
+import { notifyCartChanged, notifyEnrollmentChanged } from "../../lib/queryClient";
 import {
   getMockTests,
   getMockTest,
@@ -757,6 +755,15 @@ export default function StudentDashboard() {
   const location = useLocation();
   const { courseId: routeCourseId, moduleId, lessonId, mockTestId } = useParams();
 
+  useEffect(() => {
+    const paymentSuccess = location.state?.paymentSuccess;
+    if (!paymentSuccess) return;
+    toast.success(
+      paymentSuccess.message || "Payment successful. Your course is now unlocked."
+    );
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
+
   const [enrollments, setEnrollments] = useState([]);
   const [publishedCourses, setPublishedCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -786,15 +793,8 @@ export default function StudentDashboard() {
   const [coursePaymentBusy, setCoursePaymentBusy] = useState(false);
   const [coursePaymentError, setCoursePaymentError] = useState(null);
 
-  const refreshLearningActivity = useCallback(async () => {
-    const token = localStorage.getItem("accessToken");
-    if (!token) return;
-    try {
-      const { data } = await getMyLearningActivity(20);
-      setLearningActivity(Array.isArray(data) ? data : []);
-    } catch {
-      // ignore
-    }
+  const refreshLearningActivity = useCallback(() => {
+    setLearningActivity([]);
   }, []);
 
   const [myCoursesFilter, setMyCoursesFilter] = useState("ALL");
@@ -818,29 +818,22 @@ export default function StudentDashboard() {
 
   useEffect(() => { loadData(); }, []);
 
+  // Keep My Courses fresh after a payment, free enrollment, or a tab switch.
   useEffect(() => {
-    const fetchActivity = async () => {
-      const token = localStorage.getItem("accessToken");
-      if (!token) return;
-      setLearningActivityLoading(true);
-      try {
-        const { data } = await getMyLearningActivity(20);
-        setLearningActivity(Array.isArray(data) ? data : []);
-      } catch (err) {
-        if (err.response?.status === 401) {
-          setLearningActivity([]);
-          return;
-        }
-        console.error("Failed to load learning activity:", err);
-        setLearningActivity([]);
-      } finally {
-        setLearningActivityLoading(false);
-      }
+    const refresh = () => loadData();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refresh();
     };
-    fetchActivity();
-    const onFocus = () => fetchActivity();
-    window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    window.addEventListener("enrollment:updated", refresh);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("enrollment:updated", refresh);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    setLearningActivityLoading(false);
   }, []);
 
   const loadData = async () => {
@@ -1028,6 +1021,7 @@ export default function StudentDashboard() {
   const handleEnrollInKit = async (kitId) => {
     try {
       await enrollInKit(kitId);
+      notifyEnrollmentChanged();
       setEnrolledKitIds((prev) => new Set([...prev, kitId]));
       toast.success("Enrolled in kit successfully!");
       loadData();
@@ -1047,38 +1041,21 @@ export default function StudentDashboard() {
     if (isPaid) {
       setKitPaymentBusy(kit.id);
       setKitPaymentError(null);
-      let orderId = null;
       try {
         await addKitToCart(kit.id);
-        window.dispatchEvent(new Event("cart:updated"));
-        try {
-          const { data: order } = await checkoutCart();
-          orderId = order.id;
-        } catch (err) {
-          if (err.response?.status !== 409) throw err;
-        }
-        await payOrder({
-          orderId,
-          prefill: {
-            name: [user?.firstName, user?.lastName].filter(Boolean).join(" "),
-            email: user?.email,
-          },
-        });
-        toast.success("Payment successful! Your kit is now unlocked.", {
+        notifyCartChanged();
+        toast.success("Kit added to cart! Review your order and complete payment.", {
           iconTheme: { primary: "#00A86B", secondary: "#fff" },
-          duration: 4000,
         });
-        window.dispatchEvent(new Event("cart:updated"));
-        await loadData();
+        navigate("/checkout");
       } catch (err) {
         console.error("Kit purchase failed:", err);
         const message =
           err.response?.data?.message ||
           err.message ||
-          "Payment failed. Please try again.";
+          "Failed to add the kit to your cart.";
         setKitPaymentError(message);
         toast.error(message);
-        navigate("/cart");
       } finally {
         setKitPaymentBusy(null);
       }
@@ -1198,42 +1175,23 @@ export default function StudentDashboard() {
     if (isPaid) {
       setCoursePaymentBusy(true);
       setCoursePaymentError(null);
-      let orderId = null;
       try {
         await addToCart(courseDetail.id);
-        window.dispatchEvent(new Event("cart:updated"));
-        try {
-          const { data: order } = await checkoutCart();
-          orderId = order.id;
-        } catch (err) {
-          if (err.response?.status !== 409) throw err;
-        }
-        const result = await payOrder({
-          orderId,
-          prefill: {
-            name: [user?.firstName, user?.lastName].filter(Boolean).join(" "),
-            email: user?.email,
-          },
+        notifyCartChanged();
+        toast.success("Course added to cart! Review your order and complete payment.", {
+          iconTheme: { primary: "#00A86B", secondary: "#fff" },
         });
-        const count = result.enrolledCourseIds?.length || 0;
-        toast.success(
-          `Payment successful!${count > 0 ? ` ${count} course${count > 1 ? "s" : ""} unlocked.` : ""}`,
-          { iconTheme: { primary: "#00A86B", secondary: "#fff" }, duration: 4000 }
-        );
-        window.dispatchEvent(new Event("cart:updated"));
-        await loadCourseDetail(courseDetail.id);
-        await loadData();
+        navigate("/checkout");
       } catch (err) {
         console.error("Enroll/Payment failed:", err);
         setCoursePaymentError(
-          err.response?.data?.message || err.message || "Payment failed. Please try again."
+          err.response?.data?.message || err.message || "Failed to add the course to your cart."
         );
         toast.error(
           err.response?.data?.message ||
             err.message ||
-            "Payment failed. Please try again."
+            "Failed to add the course to your cart."
         );
-        navigate("/cart");
       } finally {
         setCoursePaymentBusy(false);
       }
@@ -1241,6 +1199,7 @@ export default function StudentDashboard() {
       setEnrollingCourse(true);
       try {
         await enrollInCourse(courseDetail.id);
+        notifyEnrollmentChanged();
         toast.success("Enrolled successfully! Full course content unlocked.", {
           iconTheme: { primary: "#00A86B", secondary: "#fff" },
         });

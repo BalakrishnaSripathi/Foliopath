@@ -101,6 +101,14 @@ body {
   animation: fade-in 0.2s ease-out;
 }
 
+.admin-sidebar-nav {
+  scrollbar-width: none;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

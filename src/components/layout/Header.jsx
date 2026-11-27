@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, LogOut, User, LayoutDashboard, BookOpen, ShoppingCart, ChevronDown } from "lucide-react";
 import Logo from "../common/Logo";
 import { useAuth } from "../../context/AuthContext";
 import CartDrawer from "../cart/CartDrawer";
-import { getCart } from "../../api/cartService";
+import { useAtomValue } from "jotai";
+import { cartCountAtom } from "../../store/learningStore";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -15,25 +16,12 @@ const navLinks = [
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [cartCount, setCartCount] = useState(0);
+  const cartCount = useAtomValue(cartCountAtom);
   const [cartOpen, setCartOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const { isAuthenticated, role, logout, user } = useAuth();
   const location = useLocation();
-
-  const refreshCartCount = useCallback(() => {
-    if (!isAuthenticated || role !== "STUDENT") return;
-    getCart()
-      .then(({ data }) => setCartCount(data?.itemCount ?? data?.items?.length ?? 0))
-      .catch(() => setCartCount(0));
-  }, [isAuthenticated, role]);
-
-  useEffect(() => {
-    refreshCartCount();
-    window.addEventListener("cart:updated", refreshCartCount);
-    return () => window.removeEventListener("cart:updated", refreshCartCount);
-  }, [refreshCartCount]);
 
   // Open the cart drawer when an item is added
   useEffect(() => {

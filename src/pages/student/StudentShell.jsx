@@ -6,7 +6,7 @@ import {
   Briefcase,
   BarChart3,
   Award,
-  CreditCard,
+  ReceiptText,
   Bell,
   Settings,
   HelpCircle,
@@ -14,9 +14,13 @@ import {
   Menu,
   Code2,
   Lock,
+  ShoppingCart,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { getProgrammingQuestionAccess } from "../../api/programmingQuestionService";
+import { useAtomValue } from "jotai";
+import { cartCountAtom } from "../../store/learningStore";
+import CartDrawer from "../../components/cart/CartDrawer";
 
 const NAV_ITEMS = [
   { icon: Home, label: "Dashboard", path: "/StudentDashboard" },
@@ -25,7 +29,7 @@ const NAV_ITEMS = [
   { icon: Code2, label: "Programming Questions", path: "/StudentDashboard/programming-questions" },
   { icon: BarChart3, label: "My Progress", path: "/StudentDashboard/progress" },
   { icon: Award, label: "Certificates", path: "/StudentDashboard/certificates" },
-  { icon: CreditCard, label: "Payments", path: "/StudentDashboard/payments" },
+  { icon: ReceiptText, label: "Invoices", path: "/StudentDashboard/invoices" },
   { icon: Bell, label: "Notifications", path: "/StudentDashboard/notifications", badge: 0 },
   { icon: Settings, label: "My Profile", path: "/StudentDashboard/settings" },
 ];
@@ -35,6 +39,8 @@ export default function StudentShell() {
    const greet = getGreeting();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const cartCount = useAtomValue(cartCountAtom);
   const dashboardFirstName = user?.firstName || (user?.name ? user.name.split(" ")[0] : "Student");
 
   function getGreeting() {
@@ -128,6 +134,18 @@ export default function StudentShell() {
               </div>
           <div className="flex-1" />
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => setCartOpen(true)}
+              title="Open cart"
+              className="relative w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors"
+            >
+              <ShoppingCart size={17} />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 flex items-center justify-center rounded-full bg-[#00A86B] text-white text-[10px] font-bold">
+                  {cartCount}
+                </span>
+              )}
+            </button>
             <button className="relative w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 transition-colors">
               <Bell size={17} />
               <span className="absolute top-1 right-1 w-2 h-2 bg-rose-500 rounded-full border border-white" />
@@ -147,6 +165,8 @@ export default function StudentShell() {
           <Outlet />
         </div>
       </div>
+
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Star, Users, BadgePercent } from "lucide-react";
+import { Star, Users, BadgePercent, BadgeCheck } from "lucide-react";
+import { useIsEnrolled } from "../hooks/useLearningData";
 
 const levelLabels = {
   BEGINNER: "Beginner",
@@ -20,6 +21,7 @@ const money = (v) =>
   Number.isFinite(v) ? `₹${Math.round(v).toLocaleString("en-IN")}` : "";
 
 export default function CourseCard({ course }) {
+  const isEnrolled = useIsEnrolled(course?.id);
   const {
     id,
     title,
@@ -158,9 +160,14 @@ export default function CourseCard({ course }) {
           </div>
           <Link
             to={id ? `/courses/${id}` : "#"}
-            className="flex-shrink-0 px-3 py-1.5 bg-emerald-50 text-[#00A86B] hover:bg-[#00A86B] hover:text-white rounded-lg text-xs font-semibold transition-all duration-200 hover:shadow-md active:scale-[0.97]"
+            className={`flex flex-shrink-0 items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 hover:shadow-md active:scale-[0.97] ${
+              isEnrolled
+                ? "bg-[#00A86B] text-white"
+                : "bg-emerald-50 text-[#00A86B] hover:bg-[#00A86B] hover:text-white"
+            }`}
           >
-            Enroll Now
+            {isEnrolled && <BadgeCheck className="w-3.5 h-3.5" />}
+            {isEnrolled ? "Enrolled" : "Enroll Now"}
           </Link>
         </div>
       </div>

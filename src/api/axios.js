@@ -29,7 +29,7 @@ const processQueue = (error) => {
   failedQueue = [];
 };
 
-const clearAuthAndRedirect = () => {
+export const clearAuthAndRedirect = () => {
   // Flag for the Login page so it can tell the user why they were logged out
   try {
     sessionStorage.setItem("auth.sessionExpired", "true");
@@ -40,7 +40,27 @@ const clearAuthAndRedirect = () => {
   localStorage.removeItem("refreshToken");
   localStorage.removeItem("role");
   localStorage.removeItem("user");
-  window.location.href = "/login";
+  window.dispatchEvent(new Event("auth:cleared"));
+  window.location.replace("/login");
+};
+
+export const refreshAccessToken = async () => {
+  const refreshTokenValue = localStorage.getItem("refreshToken");
+  if (!refreshTokenValue) {
+    const error = new Error("No refresh token available");
+    error.response = { status: 401 };
+    throw error;
+  }
+  const { data } = await axios.post(
+    `${import.meta.env.VITE_API_BASE_URL}/api/auth/refresh-token`,
+    { refreshToken: refreshTokenValue }
+  );
+  localStorage.setItem("accessToken", data.accessToken);
+  if (data.refreshToken) {
+    localStorage.setItem("refreshToken", data.refreshToken);
+  }
+  api.defaults.headers.common.Authorization = `Bearer ${data.accessToken}`;
+  return data;
 };
 
 api.interceptors.response.use(
@@ -53,8 +73,7 @@ api.interceptors.response.use(
       originalRequest &&
       !originalRequest._retry &&
       !originalRequest.url?.includes("/api/auth/login") &&
-      !originalRequest.url?.includes("/api/auth/refresh-token") &&
-      !originalRequest.url?.includes("/api/student/my-learning-activity")
+      !originalRequest.url?.includes("/api/auth/refresh-token")
     ) {
       const refreshTokenValue = localStorage.getItem("refreshToken");
 
@@ -75,12 +94,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const { data } = await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/api/auth/refresh-token`,
-          { refreshToken: refreshTokenValue }
-        );
-        localStorage.setItem("accessToken", data.accessToken);
-        api.defaults.headers.common.Authorization = `Bearer ${data.accessToken}`;
+        await refreshAccessToken();
         processQueue(null);
         return api(originalRequest).catch((retryError) => {
           // Even the refreshed token was rejected -> force re-login
@@ -91,7 +105,9 @@ api.interceptors.response.use(
         });
       } catch (refreshError) {
         processQueue(refreshError);
-        clearAuthAndRedirect();
+        if ([400, 401, 403].includes(refreshError.response?.status)) {
+          clearAuthAndRedirect();
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

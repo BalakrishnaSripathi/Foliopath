@@ -17,6 +17,7 @@ import AdminCourseForm from "./pages/admin/AdminCourseForm";
 import AdminCourseContent from "./pages/admin/AdminCourseContent";
 import AdminMockTest from "./pages/admin/AdminMockTest";
 import AdminProgrammingQuestions from "./pages/admin/AdminProgrammingQuestions";
+import AdminInvoicesPage from "./pages/admin/AdminInvoicesPage";
 import CourseDetail from "./pages/student/CourseDetail";
 import Catalog from "./pages/Catalog";
 import KitDetail from "./pages/KitDetail";
@@ -24,6 +25,10 @@ import StudentShell from "./pages/student/StudentShell";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import StudentProgrammingQuestions from "./pages/student/StudentProgrammingQuestions";
 import CartPage from "./pages/student/CartPage";
+import CheckoutPage from "./pages/student/CheckoutPage";
+import EnrollmentSuccessPage from "./pages/student/EnrollmentSuccessPage";
+import StudentInvoicesPage from "./pages/student/StudentInvoicesPage";
+import LearningStateSync from "./components/LearningStateSync";
 
 function HomeRedirect() {
   const { isAuthenticated, role, loading } = useAuth();
@@ -47,6 +52,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <LearningStateSync />
         <Routes>
           <Route path="/" element={<HomeRedirect />} />
           <Route path="/register" element={<Register />} />
@@ -98,6 +104,16 @@ function App() {
             }
           >
             <Route index element={<AdminProgrammingQuestions />} />
+          </Route>
+          <Route
+            path="/admin/invoices"
+            element={
+              <ProtectedRoute allowedRoles={["SUPER_ADMIN", "STAFF"]}>
+                <AdminShell />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<AdminInvoicesPage />} />
           </Route>
 
           {/* Staff */}
@@ -154,7 +170,8 @@ function App() {
             <Route path="programming-questions/:questionId" element={<StudentProgrammingQuestions />} />
             <Route path="progress" element={<StudentDashboard />} />
             <Route path="certificates" element={<StudentDashboard />} />
-            <Route path="payments" element={<StudentDashboard />} />
+            <Route path="payments" element={<StudentInvoicesPage />} />
+            <Route path="invoices" element={<StudentInvoicesPage />} />
             <Route path="notifications" element={<StudentDashboard />} />
             <Route path="settings" element={<StudentDashboard />} />
           </Route>
@@ -177,6 +194,22 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={["STUDENT"]}>
                 <CartPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute allowedRoles={["STUDENT"]}>
+                <CheckoutPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/enrollment-success/:orderId"
+            element={
+              <ProtectedRoute allowedRoles={["STUDENT"]}>
+                <EnrollmentSuccessPage />
               </ProtectedRoute>
             }
           />

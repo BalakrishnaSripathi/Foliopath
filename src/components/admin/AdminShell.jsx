@@ -9,6 +9,7 @@ import {
   Bell,
   BarChart3,
   CreditCard,
+  ReceiptText,
   Briefcase,
   Code2,
   Menu,
@@ -23,6 +24,12 @@ const NAV_GROUPS = [
       { id: "overview", label: "Overview", icon: LayoutDashboard },
       { id: "enrollments", label: "Enrollments", icon: Users },
       { id: "payments", label: "Payments", icon: CreditCard },
+      {
+        id: "invoices",
+        label: "Invoices",
+        icon: ReceiptText,
+        path: "/admin/invoices",
+      },
       { id: "reports", label: "Reports", icon: BarChart3 },
     ],
   },
@@ -87,10 +94,13 @@ export default function AdminShell() {
   const profileRef = useRef(null);
 
   const onProgramming = location.pathname === "/admin/programming-questions";
+  const onInvoices = location.pathname === "/admin/invoices";
   const onDashboard = location.pathname === "/admin/dashboard" || location.pathname === "/super-admin/dashboard";
   const active = location.state?.active || "overview";
   const activeLabel = onProgramming
     ? "Programming Questions"
+    : onInvoices
+    ? "Invoices"
     : (NAV_GROUPS.flatMap((g) => g.items).find((i) => i.id === active)?.label ?? "Dashboard");
 
   useEffect(() => {
@@ -109,7 +119,7 @@ export default function AdminShell() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-slate-50 lg:h-screen lg:overflow-hidden">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-20 lg:hidden bg-black/40"
@@ -119,7 +129,7 @@ export default function AdminShell() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full z-30 flex flex-col transition-transform duration-300 lg:translate-x-0 lg:static lg:z-auto w-60 bg-white border-r border-slate-100 shadow-sm ${
+        className={`fixed top-0 left-0 h-full z-30 flex flex-col transition-transform duration-300 lg:translate-x-0 w-60 bg-white border-r border-slate-100 shadow-sm ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -133,7 +143,7 @@ export default function AdminShell() {
           </div>
         </div>
 
-        <nav className="flex-1 py-4 px-3 flex flex-col gap-4 overflow-y-auto">
+        <nav className="admin-sidebar-nav flex-1 py-4 px-3 flex flex-col gap-4 overflow-y-auto">
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
               <div className="text-xs font-semibold uppercase tracking-wider px-2 mb-1.5 text-slate-400">
@@ -174,7 +184,7 @@ export default function AdminShell() {
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:ml-60 lg:h-screen">
         <header
           className="flex items-center justify-between px-5 py-3.5 sticky top-0 z-10 bg-white/80 border-b border-slate-100"
           style={{ backdropFilter: "blur(8px)" }}
@@ -229,7 +239,7 @@ export default function AdminShell() {
           </div>
         </header>
 
-        <main className="flex-1 p-5 sm:p-7 overflow-auto">
+        <main className="flex-1 p-5 sm:p-7 overflow-y-auto lg:min-h-0">
           <Outlet />
         </main>
       </div>

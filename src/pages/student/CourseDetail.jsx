@@ -34,12 +34,11 @@ import {
 import { getMockTests } from "../../api/mockTestService";
 import CourseCard from "../../components/CourseCard";
 import { enrichCourse } from "../../lib/staticCatalog";
-import {
-  enrollInCourse,
-  getEnrollment,
-} from "../../api/enrollmentService";
+import { enrollInCourse } from "../../api/enrollmentService";
 import { addToCart } from "../../api/cartService";
 import { useAuth } from "../../context/AuthContext";
+import { useEnrollments, useIsEnrolled } from "../../hooks/useLearningData";
+import { notifyCartChanged, notifyEnrollmentChanged } from "../../lib/queryClient";
 import Header from "../../components/layout/Header";
 
 const levelLabels = {
@@ -134,7 +133,6 @@ export default function CourseDetail() {
   const [mockTestsByModule, setMockTestsByModule] = useState({});
   const [loading, setLoading] = useState(true);
   const [expandedModules, setExpandedModules] = useState(() => new Set());
-  const [enrollment, setEnrollment] = useState(null);
   const [enrolling, setEnrolling] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
@@ -163,9 +161,20 @@ export default function CourseDetail() {
   // Direct enroll only works for free courses (EnrollmentController).
   const isPaid = Number(course?.price || 0) > 0;
 
+  const {
+    data: enrollmentList = [],
+    isLoading: enrollmentQueryLoading,
+    refetch: refetchEnrollments,
+  } = useEnrollments();
+  const isEnrolledFromCache = useIsEnrolled(courseId);
+  const isEnrolled =
+    isEnrolledFromCache ||
+    enrollmentList.some((item) => item.courseId === courseId);
+  const enrollmentLoading =
+    isAuthenticated && isStudent && enrollmentQueryLoading && !isEnrolledFromCache;
+
   // Enrollment unlocks the full course content; without it only the
   // first few modules are shown as a free preview.
-  const isEnrolled = !!enrollment;
   const unlockedModules = isEnrolled
     ? modules.length
     : Math.min(PREVIEW_MODULE_COUNT, modules.length);
@@ -194,15 +203,6 @@ export default function CourseDetail() {
       } catch (cmErr) {
         console.error("Failed to load course modules:", cmErr);
         setCourseLinks([]);
-      }
-
-      if (isAuthenticated && isStudent) {
-        try {
-          const { data } = await getEnrollment(courseId);
-          setEnrollment(data);
-        } catch {
-          setEnrollment(null);
-        }
       }
 
       const results = await Promise.all(
@@ -295,8 +295,8 @@ export default function CourseDetail() {
     setEnrolling(true);
     try {
       await enrollInCourse(courseId);
-      const { data } = await getEnrollment(courseId);
-      setEnrollment(data);
+      await refetchEnrollments();
+      notifyEnrollmentChanged();
       toast.success("Enrolled successfully! Full course content unlocked.", {
         iconTheme: { primary: "#00A86B", secondary: "#fff" },
       });
@@ -316,10 +316,36 @@ export default function CourseDetail() {
     setAddingToCart(true);
     try {
       await addToCart(courseId);
-      window.dispatchEvent(new Event("cart:updated"));
-      toast.success("Added to cart!", {
-        iconTheme: { primary: "#00A86B", secondary: "#fff" },
-      });
+      notifyCartChanged();
+      toast.custom(
+        (t) => (
+          <div className="flex max-w-sm flex-col gap-2 rounded-xl border border-slate-100 bg-white p-4 shadow-lg">
+            <p className="text-sm font-bold text-[#0B2545]">
+              Added to cart successfully!
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  toast.dismiss(t.id);
+                  navigate("/cart");
+                }}
+                className="rounded-lg bg-[#00A86B] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                View cart
+              </button>
+              <button
+                type="button"
+                onClick={() => toast.dismiss(t.id)}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600"
+              >
+                Continue browsing
+              </button>
+            </div>
+          </div>
+        ),
+        { duration: 6000 }
+      );
       // Show the cart items to the student right away
       window.dispatchEvent(new Event("cart:open"));
     } catch (err) {
@@ -440,6 +466,8 @@ export default function CourseDetail() {
     ? "Enroll Now"
     : !isStudent
     ? "Students Only"
+    : enrollmentLoading
+    ? "Checking..."
     : isEnrolled
     ? "Start Learning"
     : isPaid
@@ -508,7 +536,12 @@ export default function CourseDetail() {
 
               <button
                 onClick={handleEnroll}
-                disabled={(isAuthenticated && !isStudent) || enrolling || addingToCart}
+                disabled={
+                  (isAuthenticated && !isStudent) ||
+                  enrollmentLoading ||
+                  enrolling ||
+                  addingToCart
+                }
                 className="w-full py-2.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-sm font-bold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {enrollButtonLabel}
@@ -1037,12 +1070,15 @@ export default function CourseDetail() {
                     disabled={
                       enrolling ||
                       addingToCart ||
+                      enrollmentLoading ||
                       (isAuthenticated && !isStudent)
                     }
                     className="flex-shrink-0 px-6 py-2.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-sm font-bold rounded-xl shadow-md transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     {isPaid && <ShoppingCart className="w-4 h-4" />}
-                    {enrolling || addingToCart
+                    {enrollmentLoading
+                      ? "Checking..."
+                      : enrolling || addingToCart
                       ? "Please wait..."
                       : isPaid
                       ? "Add to Cart"
