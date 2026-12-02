@@ -23,6 +23,7 @@ import Catalog from "./pages/Catalog";
 import KitDetail from "./pages/KitDetail";
 import StudentShell from "./pages/student/StudentShell";
 import StudentDashboard from "./pages/student/StudentDashboard";
+import StudentProfile from "./pages/student/StudentProfile";
 import StudentProgrammingQuestions from "./pages/student/StudentProgrammingQuestions";
 import CartPage from "./pages/student/CartPage";
 import CheckoutPage from "./pages/student/CheckoutPage";
@@ -166,14 +167,16 @@ function App() {
             <Route path="mock-tests/:mockTestId" element={<StudentDashboard />} />
             <Route path="mock-tests/:mockTestId/result" element={<StudentDashboard />} />
             <Route path="interview-kits" element={<StudentDashboard />} />
+            <Route path="interactive" element={<StudentDashboard />} />
             <Route path="programming-questions" element={<StudentProgrammingQuestions />} />
             <Route path="programming-questions/:questionId" element={<StudentProgrammingQuestions />} />
             <Route path="progress" element={<StudentDashboard />} />
-            <Route path="certificates" element={<StudentDashboard />} />
+            <Route path="certifications" element={<StudentDashboard />} />
             <Route path="payments" element={<StudentInvoicesPage />} />
             <Route path="invoices" element={<StudentInvoicesPage />} />
             <Route path="notifications" element={<StudentDashboard />} />
-            <Route path="settings" element={<StudentDashboard />} />
+            <Route path="profile" element={<StudentProfile />} />
+            <Route path="settings" element={<StudentProfile />} />
           </Route>
 
           {/* Legacy /my-courses redirect */}

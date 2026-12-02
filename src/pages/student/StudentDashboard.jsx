@@ -64,7 +64,6 @@ import {
   enrollInKit,
 } from "../../api/interviewKitService";
 import RenderAnswer from "../../components/admin/RenderAnswer";
-import StudentProfile from "./StudentProfile";
 import { useAuth } from "../../context/AuthContext";
 import CodePlayground from "../../components/CodePlayground";
 import { isExecutableLanguage } from "../../api/codeExecutionService";
@@ -83,7 +82,7 @@ const STATUS_COLORS = {
 };
 
 const COURSE_GRADIENTS = [
-  { bg: "from-[#0B2545] to-[#13315c]", accent: "#00A86B" },
+  { bg: "from-[#334155] to-[#1e293b]", accent: "#8B5CF6" },
   { bg: "from-[#134e4a] to-[#0f766e]", accent: "#34d399" },
   { bg: "from-[#1e1b4b] to-[#312e81]", accent: "#818cf8" },
   { bg: "from-[#450a0a] to-[#7f1d1d]", accent: "#f87171" },
@@ -111,14 +110,14 @@ function RichContent({ content, className = "" }) {
 }
 
 function renderContentBlock(block, index) {
-  if (block.type === "heading") return <h2 key={index} className="text-xl font-bold text-[#0B2545] mt-6 mb-3">{block.body}</h2>;
-  if (block.type === "text") return <div key={index} className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap mb-4">{block.body}</div>;
+  if (block.type === "heading") return <h2 key={index} className="text-xl font-bold fp-text mt-6 mb-3">{block.body}</h2>;
+  if (block.type === "text") return <div key={index} className="text-sm fp-text leading-relaxed whitespace-pre-wrap mb-4">{block.body}</div>;
   if (block.type === "code") {
     return (
       <div key={index} className="mb-4">
         <div className="flex items-center gap-2 px-4 py-2 bg-[#0a1628] rounded-t-xl border border-slate-700 border-b-0">
-          <Code className="w-3.5 h-3.5 text-slate-400" />
-          <span className="text-xs text-slate-400">{block.language || "code"}</span>
+          <Code className="w-3.5 h-3.5 fp-muted" />
+          <span className="text-xs fp-muted">{block.language || "code"}</span>
         </div>
         <pre className="bg-[#0a1628] text-slate-200 rounded-b-xl border border-slate-700 border-t-0 p-4 overflow-x-auto text-sm leading-relaxed">
           <code>{block.body}</code>
@@ -152,11 +151,11 @@ function InlineLessonView({ moduleId, lessonId, onBack }) {
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00A86B]" /></div>;
+  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]" /></div>;
   if (!lesson) return (
-    <div className="flex flex-col items-center justify-center py-20 text-slate-500">
+    <div className="flex flex-col items-center justify-center py-20 fp-muted">
       <p>Lesson not found</p>
-      <button onClick={onBack} className="mt-3 text-[#00A86B] text-sm hover:underline">Go Back</button>
+      <button onClick={onBack} className="mt-3 text-[#8B5CF6] text-sm hover:underline">Go Back</button>
     </div>
   );
 
@@ -181,41 +180,41 @@ function InlineLessonView({ moduleId, lessonId, onBack }) {
 
   return (
     <div>
-      <button onClick={onBack} className="flex items-center gap-2 text-sm text-slate-500 hover:text-[#00A86B] mb-4 transition-colors">
+      <button onClick={onBack} className="flex items-center gap-2 text-sm fp-muted hover:text-[#8B5CF6] mb-4 transition-colors">
         <ArrowLeft size={16} /> Back
       </button>
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-        <h1 className="text-xl font-bold text-[#0B2545] mb-4">{lesson.title}</h1>
-        {lesson.description && <p className="text-sm text-slate-500 mb-4">{lesson.description}</p>}
+      <div className="fp-card p-6">
+        <h1 className="text-xl font-bold fp-text mb-4">{lesson.title}</h1>
+        {lesson.description && <p className="text-sm fp-muted mb-4">{lesson.description}</p>}
         {lesson.documentUrl && (
-          <a href={lesson.documentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-[#00A86B] text-white text-sm font-semibold rounded-xl hover:bg-[#008f5a] transition-colors mb-4">
+          <a href={lesson.documentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2 fp-primary-btn text-white text-sm font-semibold rounded-xl hover:bg-[#008f5a] transition-colors mb-4">
             Open Document
           </a>
         )}
         {contentBlocks.length > 0 ? (
           contentBlocks.map((block, i) => {
             if (block.type === "playground") return <div key={i} className="mb-4"><CodePlayground language={block.language} starterCode={block.body} /></div>;
-            if (block.type === "rich") return <RichContent key={i} content={block.body} className="text-sm text-slate-700 leading-relaxed mb-4" />;
+            if (block.type === "rich") return <RichContent key={i} content={block.body} className="text-sm fp-text leading-relaxed mb-4" />;
             return renderContentBlock(block, i);
           })
         ) : (
-          <p className="text-sm text-slate-400 italic">No content available for this lesson.</p>
+          <p className="text-sm fp-muted italic">No content available for this lesson.</p>
         )}
         {lesson.items?.length > 0 && (
           <div className="mt-6">
-            <h2 className="text-base font-bold text-[#0B2545] uppercase tracking-wide mb-4">Lesson Sections</h2>
+            <h2 className="text-base font-bold fp-text uppercase tracking-wide mb-4">Lesson Sections</h2>
             {[...lesson.items].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)).map((item, idx) => (
-              <div key={item.id || idx} className="border border-slate-200 rounded-2xl p-5 mb-5 bg-slate-50/50">
-                <h3 className="text-lg font-bold text-[#0B2545] mb-1">{idx + 1}. {item.title}</h3>
-                {item.description && <p className="text-sm text-slate-500 mb-3">{item.description}</p>}
-                {item.content && <RichContent content={item.content} className="text-sm text-slate-700 leading-relaxed mb-3" />}
+              <div key={item.id || idx} className="border fp-divider border rounded-2xl p-5 mb-5 bg-[var(--fp-surface-soft)]/50">
+                <h3 className="text-lg font-bold fp-text mb-1">{idx + 1}. {item.title}</h3>
+                {item.description && <p className="text-sm fp-muted mb-3">{item.description}</p>}
+                {item.content && <RichContent content={item.content} className="text-sm fp-text leading-relaxed mb-3" />}
                 {item.codeContent && isExecutableLanguage(item.codeLanguage) ? (
                   <CodePlayground language={item.codeLanguage} starterCode={item.codeContent} height={260} />
                 ) : item.codeContent ? (
                   <div>
                     <div className="flex items-center gap-2 px-4 py-2 bg-[#0a1628] rounded-t-xl border border-slate-700 border-b-0">
-                      <Code className="w-3.5 h-3.5 text-[#00A86B]" />
-                      <span className="text-xs font-mono text-slate-400">{item.codeLanguage || "code"}</span>
+                      <Code className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                      <span className="text-xs font-mono fp-muted">{item.codeLanguage || "code"}</span>
                     </div>
                     <pre className="bg-[#0a1628] text-slate-200 rounded-b-xl border border-slate-700 border-t-0 p-4 overflow-x-auto text-sm leading-relaxed">
                       <code>{item.codeContent}</code>
@@ -278,33 +277,33 @@ function InlineMockTestView({ mockTestId, onBack }) {
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00A86B]" /></div>;
-  if (!test) return <div className="text-center py-20 text-slate-500">Mock test not found</div>;
+  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]" /></div>;
+  if (!test) return <div className="text-center py-20 fp-muted">Mock test not found</div>;
 
   return (
     <div>
-      <button onClick={() => onBack("course")} className="flex items-center gap-2 text-sm text-slate-500 hover:text-[#00A86B] mb-4 transition-colors">
+      <button onClick={() => onBack("course")} className="flex items-center gap-2 text-sm fp-muted hover:text-[#8B5CF6] mb-4 transition-colors">
         <ArrowLeft size={16} /> Back
       </button>
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 mb-6">
-        <h1 className="text-xl font-bold text-[#0B2545] mb-2">{test.title}</h1>
-        <div className="flex items-center gap-4 text-sm text-slate-500">
+      <div className="fp-card p-6 mb-6">
+        <h1 className="text-xl font-bold fp-text mb-2">{test.title}</h1>
+        <div className="flex items-center gap-4 text-sm fp-muted">
           <span className="flex items-center gap-1"><ClipboardList size={14} />{test.questions?.length || 0} questions</span>
           <span className="flex items-center gap-1"><Clock size={14} />{test.durationMinutes} min</span>
         </div>
       </div>
       <div className="space-y-4">
         {test.questions?.map((q, qIdx) => (
-          <div key={q.id || qIdx} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-            <p className="text-sm font-semibold text-[#0B2545] mb-3">Q{qIdx + 1}. {q.questionText}</p>
+          <div key={q.id || qIdx} className="fp-card p-5">
+            <p className="text-sm font-semibold fp-text mb-3">Q{qIdx + 1}. {q.questionText}</p>
             {q.codeContent && (
-              <pre className="mb-3 text-xs font-mono bg-[#0B2545] text-green-400 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap">{q.codeContent}</pre>
+              <pre className="mb-3 text-xs font-mono bg-[#334155] text-green-400 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap">{q.codeContent}</pre>
             )}
             <div className="space-y-2">
               {(q.options || []).map((opt) => {
                 const selected = answers[q.id] === opt.label;
                 return (
-                  <button key={opt.label} onClick={() => handleSelect(q.id, opt.label)} className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all ${selected ? "border-[#00A86B] bg-[#00A86B]/5 text-[#0B2545] font-medium" : "border-slate-200 hover:border-slate-300 text-slate-600"}`}>
+                  <button key={opt.label} onClick={() => handleSelect(q.id, opt.label)} className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all ${selected ? "border-[#8B5CF6] bg-[#8B5CF6]/5 fp-text font-medium" : "fp-divider border hover:border-slate-300 fp-muted"}`}>
                     <span className="font-bold mr-2">{opt.label}.</span>{opt.text}
                   </button>
                 );
@@ -314,7 +313,7 @@ function InlineMockTestView({ mockTestId, onBack }) {
         ))}
       </div>
       <div className="mt-6 flex justify-end">
-        <button onClick={handleSubmit} disabled={submitting} className="px-8 py-3 bg-[#00A86B] hover:bg-[#008f5a] text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-60">
+        <button onClick={handleSubmit} disabled={submitting} className="px-8 py-3 fp-primary-btn text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-60">
           {submitting ? "Submitting..." : "Submit Test"}
         </button>
       </div>
@@ -352,8 +351,8 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
     }
   };
 
-  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00A86B]" /></div>;
-  if (!result) return <p className="text-center py-20 text-slate-500">No result found</p>;
+  if (loading) return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]" /></div>;
+  if (!result) return <p className="text-center py-20 fp-muted">No result found</p>;
 
   const percentage = result.percentage ?? 0;
   const passed = !!result.passed;
@@ -362,10 +361,10 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
 
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
-      <button onClick={() => onBack("my-courses")} className="flex items-center gap-2 text-sm text-slate-500 hover:text-[#00A86B] transition-colors">
+      <button onClick={() => onBack("my-courses")} className="flex items-center gap-2 text-sm fp-muted hover:text-[#8B5CF6] transition-colors">
         <ArrowLeft size={16} /> Back to My Courses
       </button>
-      <div className={`rounded-2xl p-8 text-center ${passed ? "bg-gradient-to-br from-[#00A86B] to-[#065f46]" : "bg-gradient-to-br from-[#0B2545] to-[#13315c]"}`}>
+      <div className={`rounded-2xl p-8 text-center ${passed ? "bg-gradient-to-br from-[#334155] to-[#8B5CF6]" : "bg-gradient-to-br from-[#334155] to-[#1e293b]"}`}>
         <div className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-4 ${passed ? "bg-white/20" : "bg-white/10"}`}>
           {passed ? <Trophy size={40} className="text-white" /> : <Target size={40} className="text-white/80" />}
         </div>
@@ -373,48 +372,48 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
         <p className={`text-sm ${passed ? "text-emerald-100" : "text-slate-300"}`}>Test Result</p>
         <div className="mt-6 inline-flex items-baseline gap-1">
           <span className="text-5xl font-black text-white">{percentage}%</span>
-          <span className={`text-sm font-medium ${passed ? "text-emerald-200" : "text-slate-400"}`}>score</span>
+          <span className={`text-sm font-medium ${passed ? "text-emerald-200" : "fp-muted"}`}>score</span>
         </div>
-        <p className={`mt-2 text-sm font-semibold ${passed ? "text-emerald-100" : "text-slate-400"}`}>
+        <p className={`mt-2 text-sm font-semibold ${passed ? "text-emerald-100" : "fp-muted"}`}>
           {passed ? "Congratulations! You passed!" : "Keep practicing � you'll get there!"}
         </p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 text-center">
+        <div className="fp-card p-4 text-center">
           <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center mx-auto mb-2"><ClipboardList size={18} className="text-indigo-500" /></div>
-          <p className="text-2xl font-bold text-slate-800">{result.total}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Total Questions</p>
+          <p className="text-2xl font-bold fp-text">{result.total}</p>
+          <p className="text-xs fp-muted mt-0.5">Total Questions</p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 text-center">
+        <div className="fp-card p-4 text-center">
           <div className="w-10 h-10 rounded-xl bg-green-50 flex items-center justify-center mx-auto mb-2"><CheckCircle2 size={18} className="text-green-500" /></div>
           <p className="text-2xl font-bold text-green-600">{result.score}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Correct</p>
+          <p className="text-xs fp-muted mt-0.5">Correct</p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 text-center">
+        <div className="fp-card p-4 text-center">
           <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center mx-auto mb-2"><XCircle size={18} className="text-red-500" /></div>
           <p className="text-2xl font-bold text-red-600">{wrongAnswers}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Wrong</p>
+          <p className="text-xs fp-muted mt-0.5">Wrong</p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 text-center">
+        <div className="fp-card p-4 text-center">
           <div className={`w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-2 ${passed ? "bg-green-50" : "bg-amber-50"}`}><TrendingUp size={18} className={passed ? "text-green-500" : "text-amber-500"} /></div>
           <p className={`text-2xl font-bold ${passed ? "text-green-600" : "text-amber-600"}`}>{result.passPercentage ?? test?.passPercentage ?? 50}%</p>
-          <p className="text-xs text-slate-500 mt-0.5">Pass Mark</p>
+          <p className="text-xs fp-muted mt-0.5">Pass Mark</p>
         </div>
       </div>
       {reviewQuestions && (
         <div className="space-y-4">
-          <h2 className="font-bold text-[#0B2545] text-lg">Questions</h2>
+          <h2 className="font-bold fp-text text-lg">Questions</h2>
           {reviewQuestions.map((q, i) => {
             const selected = q.selectedAnswer || null;
             const correct = q.correctAnswer || null;
             const notAnswered = !selected;
             return (
-              <div key={q.questionId || q.id || i} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-slate-100">
+              <div key={q.questionId || q.id || i} className="fp-card overflow-hidden">
+                <div className="p-4 border-b fp-divider border">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-[#0B2545]">Q{i + 1}. {q.questionText}</p>
+                    <p className="text-sm font-semibold fp-text">Q{i + 1}. {q.questionText}</p>
                     {notAnswered ? (
-                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 shrink-0">Not Answered</span>
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[var(--fp-surface-soft)] fp-muted shrink-0">Not Answered</span>
                     ) : correct && selected === correct ? (
                       <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-green-50 text-green-600 shrink-0">Correct</span>
                     ) : (
@@ -422,7 +421,7 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
                     )}
                   </div>
                   {q.codeContent && (
-                    <pre className="mt-3 text-xs font-mono bg-[#0B2545] text-green-400 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap">{q.codeContent}</pre>
+                    <pre className="mt-3 text-xs font-mono bg-[#334155] text-green-400 rounded-xl p-4 overflow-x-auto whitespace-pre-wrap">{q.codeContent}</pre>
                   )}
                 </div>
                 <div className="p-4 space-y-2">
@@ -434,12 +433,12 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
                       ? "border-green-300 bg-green-50"
                       : isWrongPick
                         ? "border-red-300 bg-red-50"
-                        : "border-slate-200 bg-white";
+                        : "fp-divider border bg-white";
                     const textCls = isCorrect
                       ? "text-green-800"
                       : isWrongPick
                         ? "text-red-700"
-                        : "text-slate-500";
+                        : "fp-muted";
                     return (
                       <div key={opt.label} className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-sm ${rowCls} ${textCls}`}>
                         {isCorrect ? (
@@ -447,7 +446,7 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
                         ) : isWrongPick ? (
                           <XCircle size={16} className="text-red-500 shrink-0" />
                         ) : null}
-                        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isCorrect ? "bg-green-500 text-white" : isWrongPick ? "bg-red-500 text-white" : "bg-slate-100 text-slate-400"}`}>{opt.label}</span>
+                        <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isCorrect ? "bg-green-500 text-white" : isWrongPick ? "bg-red-500 text-white" : "bg-[var(--fp-surface-soft)] fp-muted"}`}>{opt.label}</span>
                         <span className="flex-1 font-medium">{opt.text}</span>
                         {isCorrect && <span className="ml-auto text-[11px] font-bold text-green-600 shrink-0">Correct answer</span>}
                         {isWrongPick && <span className="ml-auto text-[11px] font-bold text-red-600 shrink-0">Your answer</span>}
@@ -455,7 +454,7 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
                     );
                   })}
                   {notAnswered && (
-                    <p className="text-xs text-slate-400 italic px-1 pt-1">You did not answer this question. The correct answer is marked in green above.</p>
+                    <p className="text-xs fp-muted italic px-1 pt-1">You did not answer this question. The correct answer is marked in green above.</p>
                   )}
                 </div>
                 {q.solution && q.solution.trim() && (
@@ -473,7 +472,7 @@ function InlineMockTestResult({ mockTestId, result: initialResult, onBack }) {
         </div>
       )}
       <div className="flex justify-center pt-2 pb-4">
-        <button onClick={() => onBack("my-courses")} className="px-8 py-3 bg-[#00A86B] hover:bg-[#008f5a] text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all">Back to My Courses</button>
+        <button onClick={() => onBack("my-courses")} className="px-8 py-3 fp-primary-btn text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all">Back to My Courses</button>
       </div>
     </div>
   );
@@ -490,44 +489,44 @@ function CertificateArt({ course, studentName, large = false }) {
   return (
     <div className={`relative w-full ${large ? "aspect-[8/5]" : "aspect-[4/3]"} rounded-xl overflow-hidden bg-[#fbf8f1]`}>
       <div className={`absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r ${grad.bg}`} />
-      <div className="absolute inset-2 border border-[#0B2545]/25 rounded-[10px] pointer-events-none" />
-      <div className="absolute inset-3 border border-[#0B2545]/10 rounded-[8px] pointer-events-none" />
+      <div className="absolute inset-2 border border-[var(--fp-text)]/25 rounded-[10px] pointer-events-none" />
+      <div className="absolute inset-3 border border-[var(--fp-text)]/10 rounded-[8px] pointer-events-none" />
       <div className="relative h-full flex flex-col items-center justify-center text-center px-6 py-4">
         <div className={`rounded-full flex items-center justify-center bg-gradient-to-br ${grad.bg} ${large ? "w-12 h-12" : "w-9 h-9"}`}>
           <Award className={`text-white ${large ? "w-6 h-6" : "w-4 h-4"}`} />
         </div>
-        <p className="mt-2 text-[9px] tracking-[0.35em] font-bold text-slate-500 uppercase">Foliopath 360</p>
-        <h3 className={`font-serif font-bold text-[#0B2545] leading-tight ${large ? "text-2xl mt-1" : "text-sm mt-0.5"}`}>Certificate of Completion</h3>
-        <p className={`text-slate-500 ${large ? "text-[11px] mt-2" : "text-[9px] mt-1.5"}`}>This certifies that</p>
-        <p className={`font-bold text-[#0B2545] italic ${large ? "text-2xl mt-1" : "text-sm mt-0.5"}`}>{studentName}</p>
-        <p className={`text-slate-500 ${large ? "text-[11px] mt-1.5" : "text-[9px] mt-1"}`}>has successfully completed the course</p>
-        <p className={`font-bold text-[#00A86B] leading-tight ${large ? "text-xl mt-1 px-6" : "text-xs mt-0.5 px-4"}`}>{course.title}</p>
-        <div className="flex items-center gap-1 mt-2 text-slate-400">
+        <p className="mt-2 text-[9px] tracking-[0.35em] font-bold fp-muted uppercase">Foliopath 360</p>
+        <h3 className={`font-serif font-bold fp-text leading-tight ${large ? "text-2xl mt-1" : "text-sm mt-0.5"}`}>Certificate of Completion</h3>
+        <p className={`fp-muted ${large ? "text-[11px] mt-2" : "text-[9px] mt-1.5"}`}>This certifies that</p>
+        <p className={`font-bold fp-text italic ${large ? "text-2xl mt-1" : "text-sm mt-0.5"}`}>{studentName}</p>
+        <p className={`fp-muted ${large ? "text-[11px] mt-1.5" : "text-[9px] mt-1"}`}>has successfully completed the course</p>
+        <p className={`font-bold text-[#8B5CF6] leading-tight ${large ? "text-xl mt-1 px-6" : "text-xs mt-0.5 px-4"}`}>{course.title}</p>
+        <div className="flex items-center gap-1 mt-2 fp-muted">
           <Calendar size={9} />
           <span className={`${large ? "text-[11px]" : "text-[9px]"}`}>{issueDate}</span>
         </div>
         <div className="hidden lg:flex items-center justify-between w-full mt-2 px-6">
           <div className="text-center">
-            <p className="text-[9px] font-serif italic text-slate-600">Alex Morgan</p>
-            <div className="border-t border-slate-300 w-16 pt-0.5 text-[8px] uppercase text-slate-400">Instructor</div>
+            <p className="text-[9px] font-serif italic fp-muted">Alex Morgan</p>
+            <div className="border-t border-slate-300 w-16 pt-0.5 text-[8px] uppercase fp-muted">Instructor</div>
           </div>
           <div className={`rounded-full bg-gradient-to-br ${grad.bg} flex items-center justify-center ${large ? "w-10 h-10" : "w-8 h-8"}`}>
             <BadgeCheck className={`text-white ${large ? "w-5 h-5" : "w-4 h-4"}`} />
           </div>
           <div className="text-center">
-            <p className="text-[9px] font-serif italic text-slate-600">Foliopath 360</p>
-            <div className="border-t border-slate-300 w-16 pt-0.5 text-[8px] uppercase text-slate-400">Director</div>
+            <p className="text-[9px] font-serif italic fp-muted">Foliopath 360</p>
+            <div className="border-t border-slate-300 w-16 pt-0.5 text-[8px] uppercase fp-muted">Director</div>
           </div>
         </div>
-        <p className={`hidden lg:block ${large ? "text-[9px]" : "text-[8px]"} text-slate-400 font-mono`}>{issuedId}</p>
+        <p className={`hidden lg:block ${large ? "text-[9px]" : "text-[8px]"} fp-muted font-mono`}>{issuedId}</p>
       </div>
-      <p className="absolute bottom-2 inset-x-0 text-center text-[8px] font-mono text-slate-400">{issuedId}</p>
+      <p className="absolute bottom-2 inset-x-0 text-center text-[8px] font-mono fp-muted">{issuedId}</p>
     </div>
   );
 }
 
 const CERT_BAND_HEX = [
-  "linear-gradient(90deg, #0B2545, #13315c)",
+  "linear-gradient(90deg, var(--fp-text), #13315c)",
   "linear-gradient(90deg, #134e4a, #0f766e)",
   "linear-gradient(90deg, #1e1b4b, #312e81)",
   "linear-gradient(90deg, #450a0a, #7f1d1d)",
@@ -546,20 +545,20 @@ function buildCertificateHtml({ studentName, course, issueDate, issuedId }) {
 <style>
   body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f1f5f9; font-family: 'Georgia', serif; }
   .cert { width: 880px; aspect-ratio: 8 / 5; background: #fbf8f1; position: relative; border: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 72px; }
-  .frame { position: absolute; inset: 16px; border: 1px solid #0B2545; opacity: .25; }
-  .frame2 { position: absolute; inset: 22px; border: 1px solid #0B2545; opacity: .1; }
+  .frame { position: absolute; inset: 16px; border: 1px solid var(--fp-text); opacity: .25; }
+  .frame2 { position: absolute; inset: 22px; border: 1px solid var(--fp-text); opacity: .1; }
   .band { position: absolute; top: 0; left: 0; right: 0; height: 7px; background: ${band}; }
   .brand { letter-spacing: .35em; font-size: 12px; color: #64748b; text-transform: uppercase; margin-top: 8px; }
-  h1 { font-size: 34px; color: #0B2545; margin: 6px 0 0; }
+  h1 { font-size: 34px; color: var(--fp-text); margin: 6px 0 0; }
   .label { color: #64748b; font-size: 13px; margin-top: 14px; }
-  .name { font-size: 30px; color: #0B2545; font-style: italic; margin: 6px 0 0; font-weight: 700; }
-  .course { font-size: 22px; color: #00A86B; font-weight: 700; margin: 8px 0 0; }
+  .name { font-size: 30px; color: var(--fp-text); font-style: italic; margin: 6px 0 0; font-weight: 700; }
+  .course { font-size: 22px; color: #8B5CF6; font-weight: 700; margin: 8px 0 0; }
   .date { font-size: 11px; color: #94a3b8; margin-top: 12px; }
   .sig { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 28px; padding: 0 24px; font-family: 'Arial', sans-serif; }
   .sig div { text-align: center; font-size: 10px; color: #94a3b8; text-transform: uppercase; }
   .sig .name2 { text-transform: none; font-style: italic; color: #475569; font-size: 12px; margin-bottom: 2px; }
   .sig .line { border-top: 1px solid #cbd5e1; width: 80px; padding-top: 6px; font-size: 9px; }
-  .seal { width: 52px; height: 52px; border-radius: 9999px; background: linear-gradient(135deg, #0B2545, #13315c); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .seal { width: 52px; height: 52px; border-radius: 9999px; background: linear-gradient(135deg, var(--fp-text), #13315c); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; }
   .id { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 9px; font-family: 'Courier New', monospace; color: #94a3b8; }
 </style>
 </head>
@@ -623,26 +622,26 @@ function RecentlyAddedCoursesCarousel({ courses, onOpenCourse, onViewAll, gradSe
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+    <div className="fp-card overflow-hidden">
       <div className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold text-[#0B2545]">Recently Added Courses</h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Explore new courses and expand your skills.</p>
+            <h2 className="text-lg font-bold fp-text">Recently Added Courses</h2>
+            <p className="text-xs sm:text-sm fp-muted mt-0.5">Explore new courses and expand your skills.</p>
           </div>
-          <button type="button" onClick={onViewAll} className="inline-flex items-center gap-1 text-sm text-[#00A86B] font-medium hover:underline shrink-0">View All <ArrowRight size={14} /></button>
+          <button type="button" onClick={onViewAll} className="inline-flex items-center gap-1 text-sm text-[#8B5CF6] font-medium hover:underline shrink-0">View All <ArrowRight size={14} /></button>
         </div>
 
         {courses.length === 0 ? (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center sm:text-left">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-dashed fp-divider border bg-[var(--fp-surface-soft)]/60 px-4 py-5 text-center sm:text-left">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center shrink-0"><BookOpen size={18} className="text-slate-400" /></div>
+              <div className="w-10 h-10 rounded-xl bg-white border fp-divider border flex items-center justify-center shrink-0"><BookOpen size={18} className="fp-muted" /></div>
               <div>
-                <p className="text-sm font-semibold text-[#0B2545]">No new courses available</p>
-                <p className="text-xs text-slate-500 mt-0.5">Check back soon or browse the full course catalog.</p>
+                <p className="text-sm font-semibold fp-text">No new courses available</p>
+                <p className="text-xs fp-muted mt-0.5">Check back soon or browse the full course catalog.</p>
               </div>
             </div>
-            <button type="button" onClick={onViewAll} className="inline-flex items-center gap-1.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors shrink-0">Browse Courses <ArrowRight size={14} /></button>
+            <button type="button" onClick={onViewAll} className="inline-flex items-center gap-1.5 fp-primary-btn text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors shrink-0">Browse Courses <ArrowRight size={14} /></button>
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -651,7 +650,7 @@ function RecentlyAddedCoursesCarousel({ courses, onOpenCourse, onViewAll, gradSe
               onClick={() => scrollByCard(-1)}
               disabled={!canScrollLeft}
               aria-label="Scroll to previous recently added courses"
-              className={`hidden sm:flex w-8 h-8 rounded-full border items-center justify-center shrink-0 transition-all ${canScrollLeft ? "bg-white border-slate-200 text-slate-600 shadow-sm hover:text-[#00A86B] hover:border-[#00A86B]/40" : "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed"}`}
+              className={`hidden sm:flex w-8 h-8 rounded-full border items-center justify-center shrink-0 transition-all ${canScrollLeft ? "bg-white fp-divider border fp-muted shadow-sm hover:text-[#8B5CF6] hover:border-[#8B5CF6]/40" : "bg-[var(--fp-surface-soft)] fp-divider border text-slate-300 cursor-not-allowed"}`}
             >
               <ChevronLeft size={17} />
             </button>
@@ -675,10 +674,10 @@ function RecentlyAddedCoursesCarousel({ courses, onOpenCourse, onViewAll, gradSe
   type="button"
   key={course.id}
   onClick={() => onOpenCourse(course.id)}
-  className="group w-[85%] min-[480px]:w-[calc((100%-12px)/2)] min-[768px]:w-[calc((100%-24px)/3)] min-[1200px]:w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition-all duration-200 hover:border-[#00A86B]/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A86B]/40"
+  className="group w-[85%] min-[480px]:w-[calc((100%-12px)/2)] min-[768px]:w-[calc((100%-24px)/3)] min-[1200px]:w-[calc((100%-32px)/3)] shrink-0 overflow-hidden rounded-xl border fp-divider border bg-white text-left shadow-sm transition-all duration-200 hover:border-[#8B5CF6]/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/40"
 >
   {/* Course banner */}
-  <div className="relative aspect-[16/7] overflow-hidden bg-slate-100">
+  <div className="relative aspect-[16/7] overflow-hidden bg-[var(--fp-surface-soft)]">
     {thumbnail ? (
       <img
         src={thumbnail}
@@ -701,22 +700,22 @@ function RecentlyAddedCoursesCarousel({ courses, onOpenCourse, onViewAll, gradSe
       </div>
     )}
 
-    <span className="absolute right-2 top-2 rounded-full bg-[#00A86B] px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
+    <span className="absolute right-2 top-2 rounded-full bg-[#8B5CF6] px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
       NEW
     </span>
   </div>
 
   {/* Course details */}
   <div className="flex min-h-[84px] flex-col p-3">
-    <p className="line-clamp-2 min-h-[2rem] text-xs font-semibold leading-4 text-[#0B2545] transition-colors group-hover:text-[#00A86B] sm:text-[13px]">
+    <p className="line-clamp-2 min-h-[2rem] text-xs font-semibold leading-4 fp-text transition-colors group-hover:text-[#8B5CF6] sm:text-[13px]">
       {course.title}
     </p>
 
-    <p className="mt-1 truncate text-[10px] text-slate-500 sm:text-[11px]">
+    <p className="mt-1 truncate text-[10px] fp-muted sm:text-[11px]">
       {meta.join(" · ")}
     </p>
 
-    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#00A86B]">
+    <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#8B5CF6]">
       Explore
       <ArrowRight
         size={12}
@@ -735,7 +734,7 @@ function RecentlyAddedCoursesCarousel({ courses, onOpenCourse, onViewAll, gradSe
               onClick={() => scrollByCard(1)}
               disabled={!canScrollRight}
               aria-label="Scroll to next recently added courses"
-              className={`hidden sm:flex w-8 h-8 rounded-full border items-center justify-center shrink-0 transition-all ${canScrollRight ? "bg-white border-slate-200 text-slate-600 shadow-sm hover:text-[#00A86B] hover:border-[#00A86B]/40" : "bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed"}`}
+              className={`hidden sm:flex w-8 h-8 rounded-full border items-center justify-center shrink-0 transition-all ${canScrollRight ? "bg-white fp-divider border fp-muted shadow-sm hover:text-[#8B5CF6] hover:border-[#8B5CF6]/40" : "bg-[var(--fp-surface-soft)] fp-divider border text-slate-300 cursor-not-allowed"}`}
             >
               <ChevronRight size={17} />
             </button>
@@ -1045,7 +1044,7 @@ export default function StudentDashboard() {
         await addKitToCart(kit.id);
         notifyCartChanged();
         toast.success("Kit added to cart! Review your order and complete payment.", {
-          iconTheme: { primary: "#00A86B", secondary: "#fff" },
+          iconTheme: { primary: "#8B5CF6", secondary: "#fff" },
         });
         navigate("/checkout");
       } catch (err) {
@@ -1179,7 +1178,7 @@ export default function StudentDashboard() {
         await addToCart(courseDetail.id);
         notifyCartChanged();
         toast.success("Course added to cart! Review your order and complete payment.", {
-          iconTheme: { primary: "#00A86B", secondary: "#fff" },
+          iconTheme: { primary: "#8B5CF6", secondary: "#fff" },
         });
         navigate("/checkout");
       } catch (err) {
@@ -1201,7 +1200,7 @@ export default function StudentDashboard() {
         await enrollInCourse(courseDetail.id);
         notifyEnrollmentChanged();
         toast.success("Enrolled successfully! Full course content unlocked.", {
-          iconTheme: { primary: "#00A86B", secondary: "#fff" },
+          iconTheme: { primary: "#8B5CF6", secondary: "#fff" },
         });
         await loadCourseDetail(courseDetail.id);
         await loadData();
@@ -1217,31 +1216,92 @@ export default function StudentDashboard() {
   };
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00A86B]" /></div>;
+    return <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]" /></div>;
   }
 
   const isEnrolled = !!courseEnrollment;
   const path = location.pathname;
   const isMyCourses = path.includes("/my-courses");
   const isInterviewKits = path.includes("/interview-kits");
-  const isSettings = path.includes("/settings");
-  const isCertificates = path.includes("/certificates");
+  const isInteractive = path.includes("/interactive");
+  const isCertificates = path.includes("/certifications");
 
   
-  /* -- Route-based: settings / profile ---------------------------- */
-  if (isSettings) {
-    return <StudentProfile embedded />;
+  if (isInteractive) {
+    const interactiveCourses = inProgress.length ? inProgress : enrollments.slice(0, 4);
+    const averageProgress = interactiveCourses.length
+      ? Math.round(interactiveCourses.reduce((sum, course) => sum + (course.progressPercentage || 0), 0) / interactiveCourses.length)
+      : 0;
+    const interactiveStats = [
+      { label: "Learning labs", value: String(interactiveCourses.length), Icon: BookOpenCheck },
+      { label: "In progress", value: String(inProgress.length), Icon: PlayCircle },
+      { label: "Completed", value: String(completed.length), Icon: CheckCircle2 },
+      { label: "Avg. progress", value: `${averageProgress}%`, Icon: TrendingUp },
+    ];
+
+    return (
+      <div className="p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold fp-text">Interactive Learning</h1>
+            <p className="text-sm fp-muted mt-0.5">Continue guided lessons from your enrolled courses.</p>
+          </div>
+          <button type="button" onClick={() => navigate("/StudentDashboard/programming-questions")} className="fp-primary-btn text-white font-semibold px-5 py-2.5 rounded-xl inline-flex items-center gap-2">
+            Open coding practice <ArrowRight size={16} />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {interactiveStats.map(({ label, value, Icon }) => (
+            <div key={label} className="fp-card p-4">
+              <Icon size={18} className="text-[#8B5CF6]" />
+              <p className="text-xl font-bold fp-text mt-3">{value}</p>
+              <p className="text-xs fp-muted">{label}</p>
+            </div>
+          ))}
+        </div>
+
+        {interactiveCourses.length === 0 ? (
+          <div className="fp-card p-10 text-center">
+            <BookOpenCheck className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+            <h2 className="text-lg font-bold fp-text mb-2">No interactive lessons yet</h2>
+            <p className="text-sm fp-muted mb-6 max-w-md mx-auto">Enroll in a course to unlock guided lessons and hands-on activities.</p>
+            <button type="button" onClick={() => navigate("/courses")} className="fp-primary-btn text-white font-semibold px-5 py-2.5 rounded-xl">Browse Courses</button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {interactiveCourses.map((course) => (
+              <button key={course.courseId} type="button" onClick={() => openCourseDetail(course.courseId)} className="fp-card p-5 text-left hover:shadow-lg transition-shadow">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="h-11 w-11 rounded-xl bg-[#8B5CF6]/10 flex items-center justify-center shrink-0">
+                    <PlayCircle size={20} className="text-[#8B5CF6]" />
+                  </div>
+                  <span className="text-[11px] font-semibold fp-muted">{course.progressPercentage || 0}%</span>
+                </div>
+                <p className="font-bold fp-text mt-4 line-clamp-2">{course.title}</p>
+                <div className="mt-3 h-2 rounded-full bg-[var(--fp-surface-soft)] overflow-hidden">
+                  <div className="h-full rounded-full bg-[#8B5CF6]" style={{ width: `${course.progressPercentage || 0}%` }} />
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#8B5CF6]">
+                  Continue lesson <ArrowRight size={14} />
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
   }
 
   /* -- Route-based: interview kit detail ------------------------ */
   if (selectedKit) {
     return (
       <div className="p-6 space-y-6">
-        <button onClick={() => { setSelectedKit(null); setKitDetail(null); setExpandedKitModule(null); }} className="flex items-center gap-2 text-sm text-slate-500 hover:text-[#00A86B] transition-colors">
+        <button onClick={() => { setSelectedKit(null); setKitDetail(null); setExpandedKitModule(null); }} className="flex items-center gap-2 text-sm fp-muted hover:text-[#8B5CF6] transition-colors">
           <ArrowLeft size={16} /> Back to Interview Kits
         </button>
         {kitLoading ? (
-          <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00A86B]" /></div>
+          <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]" /></div>
         ) : kitDetail ? (
           <div className="space-y-6">
             <div className="bg-gradient-to-br from-[#422006] to-[#78350f] rounded-2xl p-6 text-white">
@@ -1274,10 +1334,10 @@ export default function StudentDashboard() {
               const totalQuestions = kitModules.reduce((acc, m) => acc + m.questions.length, 0);
               const isEnrolled = enrolledKitIds.has(kitDetail.id);
               return (
-                <div className="bg-white rounded-2xl border border-slate-100 p-6">
+                <div className="fp-card p-6">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-bold text-[#0B2545]">Modules</h2>
-                    <span className="text-xs text-slate-400">{kitModules.length} module{kitModules.length !== 1 ? "s" : ""} � {totalQuestions} questions</span>
+                    <h2 className="text-lg font-bold fp-text">Modules</h2>
+                    <span className="text-xs fp-muted">{kitModules.length} module{kitModules.length !== 1 ? "s" : ""} � {totalQuestions} questions</span>
                   </div>
 
                   {!isEnrolled && (
@@ -1291,12 +1351,12 @@ export default function StudentDashboard() {
                             <button
                               onClick={() => handleEnrollOrBuyKit(kitDetail)}
                               disabled={kitPaymentBusy === kitDetail.id}
-                              className="mt-3 px-5 py-2.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-bold rounded-xl shadow-md transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                              className="mt-3 px-5 py-2.5 fp-primary-btn text-white text-xs font-bold rounded-xl shadow-md transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                               {kitPaymentBusy === kitDetail.id ? "Processing..." : "Enroll Now"}
                             </button>
                           ) : (
-                            <button onClick={() => handleEnrollInKit(kitDetail.id)} className="mt-3 px-5 py-2.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-bold rounded-xl shadow-md transition-colors">Enroll Free</button>
+                            <button onClick={() => handleEnrollInKit(kitDetail.id)} className="mt-3 px-5 py-2.5 fp-primary-btn text-white text-xs font-bold rounded-xl shadow-md transition-colors">Enroll Free</button>
                           )}
                           {kitPaymentError && (
                             <p className="mt-2 text-xs font-semibold text-red-600">{kitPaymentError}</p>
@@ -1307,37 +1367,37 @@ export default function StudentDashboard() {
                   )}
 
                   {kitModules.length === 0 ? (
-                    <p className="text-sm text-slate-400 text-center py-6">No modules in this kit yet.</p>
+                    <p className="text-sm fp-muted text-center py-6">No modules in this kit yet.</p>
                   ) : (
                     <div className="space-y-3">
                       {kitModules.map((mod, modIdx) => {
                         const isExpanded = expandedKitModule === mod.id;
                         return (
-                          <div key={mod.id || modIdx} className="border border-slate-100 rounded-xl overflow-hidden">
+                          <div key={mod.id || modIdx} className="border fp-divider border rounded-xl overflow-hidden">
                             <button
                               onClick={() => setExpandedKitModule(isExpanded ? null : mod.id)}
                               disabled={!isEnrolled}
-                              className={`w-full flex items-center justify-between p-4 text-left transition-colors ${isEnrolled ? "hover:bg-slate-50 cursor-pointer" : "cursor-not-allowed"}`}
+                              className={`w-full flex items-center justify-between p-4 text-left transition-colors ${isEnrolled ? "hover:bg-[var(--fp-surface-soft)] cursor-pointer" : "cursor-not-allowed"}`}
                             >
                               <div className="flex items-center gap-3">
                                 {isEnrolled ? (
-                                  isExpanded ? <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" /> : <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+                                  isExpanded ? <ChevronDown className="w-5 h-5 fp-muted shrink-0" /> : <ChevronRight className="w-5 h-5 fp-muted shrink-0" />
                                 ) : (
                                   <Lock className="w-4 h-4 text-slate-300 shrink-0" />
                                 )}
                                 <div className="flex items-center gap-2">
-                                  <span className="font-semibold text-[#0B2545] text-sm">Module {modIdx + 1}: {mod.name}</span>
-                                  <span className="text-xs text-slate-400">{mod.questions.length} question{mod.questions.length !== 1 ? "s" : ""}</span>
+                                  <span className="font-semibold fp-text text-sm">Module {modIdx + 1}: {mod.name}</span>
+                                  <span className="text-xs fp-muted">{mod.questions.length} question{mod.questions.length !== 1 ? "s" : ""}</span>
                                 </div>
                               </div>
                               {!isEnrolled && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 shrink-0">Locked</span>}
                             </button>
                             {isExpanded && isEnrolled && (
-                              <div className="border-t border-slate-100 bg-slate-50/50">
+                              <div className="border-t fp-divider border bg-[var(--fp-surface-soft)]/50">
                                 {mod.questions.length === 0 ? (
-                                  <p className="text-sm text-slate-400 text-center py-4">No questions in this module.</p>
+                                  <p className="text-sm fp-muted text-center py-4">No questions in this module.</p>
                                 ) : (
-                                  <div className="divide-y divide-slate-100">
+                                  <div className="divide-y fp-divider">
                                     {mod.questions.map((q, qIdx) => (
                                       <div key={q.id || qIdx} className="p-4">
                                         <div className="flex items-start gap-3">
@@ -1345,10 +1405,10 @@ export default function StudentDashboard() {
                                             {isCodeQuestion(q) ? <Code className="w-4 h-4 text-blue-500" /> : <FileText className="w-4 h-4 text-green-500" />}
                                           </div>
                                           <div className="flex-1 min-w-0">
-                                            <p className="text-sm font-semibold text-[#0B2545]">Q{qIdx + 1}. {q.question}</p>
+                                            <p className="text-sm font-semibold fp-text">Q{qIdx + 1}. {q.question}</p>
                                             {q.codeSnippet && isCodeQuestion(q) && (
                                               <div className="mt-2">
-                                                <pre className="text-xs font-mono bg-[#0B2545] text-green-400 rounded-xl p-3 overflow-x-auto whitespace-pre-wrap">{q.codeSnippet}</pre>
+                                                <pre className="text-xs font-mono bg-[#334155] text-green-400 rounded-xl p-3 overflow-x-auto whitespace-pre-wrap">{q.codeSnippet}</pre>
                                               </div>
                                             )}
                                             <div className="mt-3 p-3 bg-green-50 rounded-xl border border-green-100">
@@ -1387,7 +1447,7 @@ export default function StudentDashboard() {
             })()}
           </div>
         ) : (
-          <p className="text-slate-500 text-center py-10">Kit not found</p>
+          <p className="fp-muted text-center py-10">Kit not found</p>
         )}
       </div>
     );
@@ -1449,17 +1509,17 @@ export default function StudentDashboard() {
   if (routeCourseId) {
     return (
       <div className="p-6 space-y-6">
-        <button onClick={() => navigate("/StudentDashboard/my-courses")} className="flex items-center gap-2 text-sm text-slate-500 hover:text-[#00A86B] transition-colors">
+        <button onClick={() => navigate("/StudentDashboard/my-courses")} className="flex items-center gap-2 text-sm fp-muted hover:text-[#8B5CF6] transition-colors">
           <ArrowLeft size={16} /> Back to {isMyCourses ? "My Courses" : "Dashboard"}
         </button>
         {courseLoading || (!courseDetail && !courseLoadFailed) ? (
-          <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00A86B]" /></div>
+          <div className="flex items-center justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]" /></div>
         ) : courseDetail ? (
           <div className="space-y-6">
-            <div className="bg-gradient-to-br from-[#0B2545] to-[#13315c] rounded-2xl p-4 text-white">
+            <div className="bg-gradient-to-br from-[#334155] to-[#1e293b] rounded-2xl p-4 text-white">
               <div className="flex flex-col lg:flex-row gap-4">
                 <div className="flex-1">
-                  <span className="text-xs font-bold text-[#00A86B] tracking-wider uppercase">{levelLabels[courseDetail.level] || "Course"}</span>
+                  <span className="text-xs font-bold text-[#8B5CF6] tracking-wider uppercase">{levelLabels[courseDetail.level] || "Course"}</span>
                   <h1 className="text-xl font-bold mt-1.5 mb-2">{courseDetail.title}</h1>
                   <p className="text-slate-300 text-sm leading-relaxed mb-3">{courseDetail.shortDescription || courseDetail.description}</p>
                   <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
@@ -1471,20 +1531,20 @@ export default function StudentDashboard() {
                 <div className="flex items-center gap-4">
                   {courseDetail.thumbnailUrl && <img src={courseDetail.thumbnailUrl} alt={courseDetail.title} className="w-full lg:w-40 h-24 object-cover rounded-lg" />}
                   {!isEnrolled && (
-                    <div className="bg-white rounded-xl p-4 text-[#0B2545] shadow-xl lg:w-56 shrink-0">
+                    <div className="bg-white rounded-xl p-4 fp-text shadow-xl lg:w-56 shrink-0">
                       <div className="flex items-baseline gap-2 mb-1">
                         <span className="text-2xl font-black">₹{courseDetail.price || 0}</span>
                         {(courseDetail.price || 0) > 0 && (
-                          <span className="text-sm text-slate-400 line-through">₹{courseDetail.originalPrice || Math.round((courseDetail.price || 0) * 2)}</span>
+                          <span className="text-sm fp-muted line-through">₹{courseDetail.originalPrice || Math.round((courseDetail.price || 0) * 2)}</span>
                         )}
                       </div>
                       {(courseDetail.price || 0) > 0 && (
-                        <p className="text-xs text-slate-400 mb-4">One-time payment &middot; lifetime access</p>
+                        <p className="text-xs fp-muted mb-4">One-time payment &middot; lifetime access</p>
                       )}
                       <button
                         onClick={handleEnrollOrBuy}
                         disabled={enrollingCourse || coursePaymentBusy}
-                        className="w-full py-2.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-sm font-bold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="w-full py-2.5 fp-primary-btn text-white text-sm font-bold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         {coursePaymentBusy
                           ? "Adding..."
@@ -1495,7 +1555,7 @@ export default function StudentDashboard() {
                           : "Enroll Free"}
                       </button>
                       {coursePaymentError && <p className="text-[11px] text-red-500 mt-2 text-center">{coursePaymentError}</p>}
-                      <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#00A86B]">
+                      <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#8B5CF6]">
                         <Lock className="w-3 h-3" /> Enroll to unlock lessons & mock tests
                       </p>
                     </div>
@@ -1503,36 +1563,36 @@ export default function StudentDashboard() {
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-2xl border border-slate-100 p-6">
-              <h2 className="text-lg font-bold text-[#0B2545] mb-4">Curriculum</h2>
+            <div className="fp-card p-6">
+              <h2 className="text-lg font-bold fp-text mb-4">Curriculum</h2>
               {isEnrolled ? (
                 progressSummary ? (
                   <div className="mb-4">
                     <div className="flex items-center justify-between text-xs font-semibold mb-2">
-                      <span className="text-slate-500">
+                      <span className="fp-muted">
                         {progressSummary.completedModules} of {progressSummary.totalModules} modules completed
                         {progressSummary.currentModule
                           ? ` � on Module ${progressSummary.currentModule}`
                           : " � course complete"}
                       </span>
-                      <span className="text-[#00A86B]">{progressSummary.progressPercentage}%</span>
+                      <span className="text-[#8B5CF6]">{progressSummary.progressPercentage}%</span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-[var(--fp-surface-soft)] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#00A86B] transition-all"
+                        className="h-full rounded-full bg-[#8B5CF6] transition-all"
                         style={{ width: `${progressSummary.progressPercentage || 0}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-2">
+                    <p className="text-[11px] fp-muted mt-2">
                       Complete a module&apos;s mock test to unlock the next one.
                     </p>
                   </div>
                 ) : (
-                  <p className="text-xs text-[#00A86B] font-semibold mb-4">Enrolled � start learning!</p>
+                  <p className="text-xs text-[#8B5CF6] font-semibold mb-4">Enrolled � start learning!</p>
                 )
               ) : (
-                <p className="text-xs text-slate-500 font-semibold mb-4">
-                  All content is locked � <span className="text-[#00A86B]">enroll to unlock lessons & mock tests</span>
+                <p className="text-xs fp-muted font-semibold mb-4">
+                  All content is locked � <span className="text-[#8B5CF6]">enroll to unlock lessons & mock tests</span>
                 </p>
               )}
               <div className="space-y-3">
@@ -1545,75 +1605,75 @@ export default function StudentDashboard() {
                   const locked = isModuleLocked(mod.id);
                   const status = isEnrolled && progressLoaded ? moduleStatusById[mod.id] : null;
                   return (
-                    <div key={mod.id} className={`border rounded-xl overflow-hidden ${locked ? "border-slate-100" : status === "COMPLETED" ? "border-[#00A86B]/40" : "border-slate-100"}`}>
+                    <div key={mod.id} className={`border rounded-xl overflow-hidden ${locked ? "fp-divider border" : status === "COMPLETED" ? "border-[#8B5CF6]/40" : "fp-divider border"}`}>
                       <button
                         onClick={() => setExpandedModule(isExpanded ? null : mod.id)}
-                        className="w-full flex items-center justify-between p-4 hover:bg-slate-50 transition-colors text-left"
+                        className="w-full flex items-center justify-between p-4 hover:bg-[var(--fp-surface-soft)] transition-colors text-left"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {locked ? (
                             <Lock className="w-4 h-4 text-slate-300 flex-shrink-0" />
                           ) : status === "COMPLETED" ? (
-                            <CheckCircle2 className="w-5 h-5 text-[#00A86B] flex-shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-[#8B5CF6] flex-shrink-0" />
                           ) : isExpanded ? (
-                            <ChevronDown className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                            <ChevronDown className="w-5 h-5 fp-muted flex-shrink-0" />
                           ) : (
-                            <ChevronRight className="w-5 h-5 text-slate-400 flex-shrink-0" />
+                            <ChevronRight className="w-5 h-5 fp-muted flex-shrink-0" />
                           )}
-                          <span className={`font-semibold text-sm truncate ${locked ? "text-slate-400" : "text-[#0B2545]"}`}>Module {mod.displayOrder}: {mod.title}</span>
+                          <span className={`font-semibold text-sm truncate ${locked ? "fp-muted" : "fp-text"}`}>Module {mod.displayOrder}: {mod.title}</span>
                           {status === "OPEN" && (
                             <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 flex-shrink-0">
                               In progress
                             </span>
                           )}
                           {status === "COMPLETED" && (
-                            <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#00A86B]/10 text-[#008f5a] flex-shrink-0">
+                            <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#8B5CF6]/10 text-[#008f5a] flex-shrink-0">
                               Completed
                             </span>
                           )}
                         </div>
-                        <span className="text-xs text-slate-400 flex-shrink-0 ml-3">
+                        <span className="text-xs fp-muted flex-shrink-0 ml-3">
                           {locked
                             ? `${lessons.length} lessons${tests.length > 0 ? ` � ${tests.length} test${tests.length > 1 ? "s" : ""}` : ""} � Locked`
                             : `${lessons.length} lessons${tests.length > 0 ? ` � ${tests.length} test${tests.length > 1 ? "s" : ""}` : ""}`}
                         </span>
                       </button>
                       {isExpanded && (
-                        <div className="border-t border-slate-100 bg-slate-50/50">
+                        <div className="border-t fp-divider border bg-[var(--fp-surface-soft)]/50">
                           {lessons.length > 0 && (
                             <>
-                              <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide px-6 pt-3 pb-1 flex items-center gap-1.5">
-                                {/* <BookOpenCheck className="w-3.5 h-3.5 text-[#00A86B]" /> Lessons */}
+                              <p className="text-xs font-semibold fp-text uppercase tracking-wide px-6 pt-3 pb-1 flex items-center gap-1.5">
+                                {/* <BookOpenCheck className="w-3.5 h-3.5 text-[#8B5CF6]" /> Lessons */}
                                 Lessons
                               </p>
                               {[...lessons].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)).map((lesson) => (
-                                <button key={lesson.id} onClick={() => handleViewLessonFromCurriculum(mod.id, lesson.id)} className={`w-full flex items-center gap-3 px-6 py-3 transition-colors text-left border-b border-slate-100 last:border-0 ${locked ? "hover:bg-slate-100 cursor-not-allowed" : "hover:bg-slate-100"}`}>
+                                <button key={lesson.id} onClick={() => handleViewLessonFromCurriculum(mod.id, lesson.id)} className={`w-full flex items-center gap-3 px-6 py-3 transition-colors text-left border-b fp-divider border last:border-0 ${locked ? "hover:bg-[var(--fp-surface-soft)] cursor-not-allowed" : "hover:bg-[var(--fp-surface-soft)]"}`}>
                                   {locked ? (
                                     <Lock className="w-4 h-4 text-slate-300 flex-shrink-0" />
                                   ) : (
-                                    <BookOpenCheck className="w-4 h-4 text-[#00A86B] flex-shrink-0" />
+                                    <BookOpenCheck className="w-4 h-4 text-[#8B5CF6] flex-shrink-0" />
                                   )}
-                                  <span className={`text-sm ${locked ? "text-slate-400" : "text-slate-600"}`}>{lesson.title}</span>
-                                  {lesson.estimatedMinutes && <span className="text-xs text-slate-400 ml-auto">{lesson.estimatedMinutes} min</span>}
+                                  <span className={`text-sm ${locked ? "fp-muted" : "fp-muted"}`}>{lesson.title}</span>
+                                  {lesson.estimatedMinutes && <span className="text-xs fp-muted ml-auto">{lesson.estimatedMinutes} min</span>}
                                 </button>
                               ))}
                             </>
                           )}
                           {tests.length > 0 && (
                             <>
-                              <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide px-6 pt-3 pb-1 flex items-center gap-1.5">
+                              <p className="text-xs font-semibold fp-text uppercase tracking-wide px-6 pt-3 pb-1 flex items-center gap-1.5">
                                 {/* <NotebookPen className="w-3.5 h-3.5 text-blue-600" /> Mock Tests */}
                                 Mock Tests
                               </p>
                               {[...tests].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)).map((test) => (
-                                <button key={test.id} onClick={() => handleViewMockTestFromCurriculum(test.id, mod.id)} className={`w-full flex items-center gap-3 px-6 py-3 transition-colors text-left border-b border-slate-100 last:border-0 ${locked ? "hover:bg-slate-100 cursor-not-allowed" : "hover:bg-slate-100"}`}>
+                                <button key={test.id} onClick={() => handleViewMockTestFromCurriculum(test.id, mod.id)} className={`w-full flex items-center gap-3 px-6 py-3 transition-colors text-left border-b fp-divider border last:border-0 ${locked ? "hover:bg-[var(--fp-surface-soft)] cursor-not-allowed" : "hover:bg-[var(--fp-surface-soft)]"}`}>
                                   {locked ? (
                                     <Lock className="w-4 h-4 text-slate-300 flex-shrink-0" />
                                   ) : (
                                     <NotebookPen className="w-4 h-4 text-blue-600 flex-shrink-0" />
                                   )}
-                                  <span className={`text-sm ${locked ? "text-slate-400" : "text-slate-600"}`}>{test.title}</span>
-                                  <span className="text-xs text-slate-400 ml-auto">{(test.questions || []).length} questions</span>
+                                  <span className={`text-sm ${locked ? "fp-muted" : "fp-muted"}`}>{test.title}</span>
+                                  <span className="text-xs fp-muted ml-auto">{(test.questions || []).length} questions</span>
                                 </button>
                               ))}
                             </>
@@ -1630,63 +1690,63 @@ export default function StudentDashboard() {
                   const linkedMods = content?.modules || [];
                   const linkLessonsCount = linkedMods.reduce((acc, m) => acc + (content?.lessonsByModule?.[m.id]?.length || 0), 0);
                   return (
-                    <div key={cm.id} className="rounded-xl overflow-hidden border border-[#00A86B]/30">
-                      <button onClick={() => { if (!isExpanded) { setExpandedModule(`cm:${cm.id}`); if (!content?.loaded) loadCourseLinkContent(cm); } else { setExpandedModule(null); } }} className="w-full flex items-center justify-between p-4 hover:bg-slate-50 transition-colors text-left">
+                    <div key={cm.id} className="rounded-xl overflow-hidden border border-[#8B5CF6]/30">
+                      <button onClick={() => { if (!isExpanded) { setExpandedModule(`cm:${cm.id}`); if (!content?.loaded) loadCourseLinkContent(cm); } else { setExpandedModule(null); } }} className="w-full flex items-center justify-between p-4 hover:bg-[var(--fp-surface-soft)] transition-colors text-left">
                         <div className="flex items-center gap-3 min-w-0">
-                          {!isEnrolled ? <Lock className="w-4 h-4 text-slate-300 flex-shrink-0" /> : isExpanded ? <ChevronDown className="w-5 h-5 text-[#00A86B] flex-shrink-0" /> : <ChevronRight className="w-5 h-5 text-[#00A86B] flex-shrink-0" />}
-                          <BookOpen className="w-5 h-5 text-[#00A86B] flex-shrink-0" />
+                          {!isEnrolled ? <Lock className="w-4 h-4 text-slate-300 flex-shrink-0" /> : isExpanded ? <ChevronDown className="w-5 h-5 text-[#8B5CF6] flex-shrink-0" /> : <ChevronRight className="w-5 h-5 text-[#8B5CF6] flex-shrink-0" />}
+                          <BookOpen className="w-5 h-5 text-[#8B5CF6] flex-shrink-0" />
                           <div className="min-w-0">
-                            <span className={`font-semibold text-sm truncate block ${!isEnrolled ? "text-slate-400" : "text-[#0B2545]"}`}>{cm.displayOrder}. {cm.title}</span>
+                            <span className={`font-semibold text-sm truncate block ${!isEnrolled ? "fp-muted" : "fp-text"}`}>{cm.displayOrder}. {cm.title}</span>
                             <span className="text-xs font-semibold text-[#008f5a]">Type: Existing Course</span>
                           </div>
                         </div>
-                        <span className="text-xs text-slate-400 flex-shrink-0">{content?.loaded ? `${linkedMods.length} module${linkedMods.length === 1 ? "" : "s"} � ${linkLessonsCount} lessons` : ""}</span>
+                        <span className="text-xs fp-muted flex-shrink-0">{content?.loaded ? `${linkedMods.length} module${linkedMods.length === 1 ? "" : "s"} � ${linkLessonsCount} lessons` : ""}</span>
                       </button>
                       {isExpanded && (
-                        <div className="border-t border-[#00A86B]/20">
-                          {!content?.loaded && <div className="flex items-center justify-center py-6"><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#00A86B]" /></div>}
-                          {content?.loaded && linkedMods.length === 0 && <p className="text-sm text-slate-400 text-center py-4">This course has no modules yet.</p>}
+                        <div className="border-t border-[#8B5CF6]/20">
+                          {!content?.loaded && <div className="flex items-center justify-center py-6"><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#8B5CF6]" /></div>}
+                          {content?.loaded && linkedMods.length === 0 && <p className="text-sm fp-muted text-center py-4">This course has no modules yet.</p>}
                           {content?.loaded && [...linkedMods].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)).map((mod) => {
                             const cLessons = content.lessonsByModule[mod.id] || [];
                             const cTests = content.mockTestsByModule[mod.id] || [];
                             return (
-                              <div key={mod.id} className="px-6 py-3 border-b border-slate-100 last:border-0">
+                              <div key={mod.id} className="px-6 py-3 border-b fp-divider border last:border-0">
                                 <div className="flex items-center gap-2 mb-2">
-                                  <span className="text-xs px-1.5 py-0.5 bg-[#00A86B]/10 text-[#008f5a] rounded flex-shrink-0 font-semibold">Module {mod.displayOrder}: {mod.title}</span>
-                                  <span className="text-xs text-slate-400">{cLessons.length} lessons{cTests.length > 0 ? ` � ${cTests.length} mock test${cTests.length === 1 ? "" : "s"}` : ""}</span>
-                                  {!isEnrolled && <span className="text-xs text-slate-400 flex-shrink-0">� Locked</span>}
+                                  <span className="text-xs px-1.5 py-0.5 bg-[#8B5CF6]/10 text-[#008f5a] rounded flex-shrink-0 font-semibold">Module {mod.displayOrder}: {mod.title}</span>
+                                  <span className="text-xs fp-muted">{cLessons.length} lessons{cTests.length > 0 ? ` � ${cTests.length} mock test${cTests.length === 1 ? "" : "s"}` : ""}</span>
+                                  {!isEnrolled && <span className="text-xs fp-muted flex-shrink-0">� Locked</span>}
                                 </div>
                                 {cLessons.length > 0 && (
-                                  <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide mt-3 mb-1 flex items-center gap-1.5">
-                                    {/* <BookOpenCheck className="w-3.5 h-3.5 text-[#00A86B]" /> Lessons */}
+                                  <p className="text-xs font-semibold fp-text uppercase tracking-wide mt-3 mb-1 flex items-center gap-1.5">
+                                    {/* <BookOpenCheck className="w-3.5 h-3.5 text-[#8B5CF6]" /> Lessons */}
                                     Lessons
                                   </p>
                                 )}
                                 {cLessons.map((lesson) => (
-                                  <button key={lesson.id} onClick={() => handleViewLessonFromCurriculum(mod.id, lesson.id)} className={`w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 transition-colors text-left ${!isEnrolled ? "cursor-not-allowed" : ""}`}>
+                                  <button key={lesson.id} onClick={() => handleViewLessonFromCurriculum(mod.id, lesson.id)} className={`w-full flex items-center gap-3 px-4 py-2 hover:bg-[var(--fp-surface-soft)] transition-colors text-left ${!isEnrolled ? "cursor-not-allowed" : ""}`}>
                                     {!isEnrolled ? (
                                       <Lock className="w-4 h-4 text-slate-300 flex-shrink-0" />
                                     ) : (
-                                      <BookOpenCheck className="w-4 h-4 text-[#00A86B] flex-shrink-0" />
+                                      <BookOpenCheck className="w-4 h-4 text-[#8B5CF6] flex-shrink-0" />
                                     )}
-                                    <span className={`text-sm ${!isEnrolled ? "text-slate-400" : "text-slate-600"}`}>{lesson.title}</span>
-                                    {lesson.estimatedMinutes && <span className="text-xs text-slate-400 ml-auto">{lesson.estimatedMinutes} min</span>}
+                                    <span className={`text-sm ${!isEnrolled ? "fp-muted" : "fp-muted"}`}>{lesson.title}</span>
+                                    {lesson.estimatedMinutes && <span className="text-xs fp-muted ml-auto">{lesson.estimatedMinutes} min</span>}
                                   </button>
                                 ))}
                                 {cTests.length > 0 && (
-                                  <p className="text-xs font-semibold text-slate-700 uppercase tracking-wide mt-3 mb-1 flex items-center gap-1.5">
+                                  <p className="text-xs font-semibold fp-text uppercase tracking-wide mt-3 mb-1 flex items-center gap-1.5">
                                     {/* <NotebookPen className="w-3.5 h-3.5 text-blue-600" /> Mock Tests */}
                                      Mock Tests
                                   </p>
                                 )}
                                 {cTests.length > 0 && cTests.map((test) => (
-                                  <button key={test.id} onClick={() => handleViewMockTestFromCurriculum(test.id)} className={`w-full flex items-center gap-3 px-4 py-2 hover:bg-slate-50 transition-colors text-left ${!isEnrolled ? "cursor-not-allowed" : ""}`}>
+                                  <button key={test.id} onClick={() => handleViewMockTestFromCurriculum(test.id)} className={`w-full flex items-center gap-3 px-4 py-2 hover:bg-[var(--fp-surface-soft)] transition-colors text-left ${!isEnrolled ? "cursor-not-allowed" : ""}`}>
                                     {!isEnrolled ? (
                                       <Lock className="w-4 h-4 text-slate-300 flex-shrink-0" />
                                     ) : (
                                       <NotebookPen className="w-4 h-4 text-blue-600 flex-shrink-0" />
                                     )}
-                                    <span className={`text-sm ${!isEnrolled ? "text-slate-400" : "text-slate-600"}`}>{test.title}</span>
+                                    <span className={`text-sm ${!isEnrolled ? "fp-muted" : "fp-muted"}`}>{test.title}</span>
                                   </button>
                                 ))}
                               </div>
@@ -1697,12 +1757,12 @@ export default function StudentDashboard() {
                     </div>
                   );
                 })}
-                {courseModules.length === 0 && courseLinks.length === 0 && <p className="text-sm text-slate-400 text-center py-6">Curriculum coming soon</p>}
+                {courseModules.length === 0 && courseLinks.length === 0 && <p className="text-sm fp-muted text-center py-6">Curriculum coming soon</p>}
               </div>
 
               {/* Enroll CTA under curriculum for non-enrolled courses */}
               {!isEnrolled && (
-                <div className="mt-4 bg-gradient-to-r from-[#0B2545] to-[#13315c] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="mt-4 bg-gradient-to-r from-[#334155] to-[#1e293b] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="text-white">
                     <p className="font-bold">{courseModules.length} module{courseModules.length !== 1 ? "s" : ""} � all lessons & mock tests locked</p>
                     <p className="text-xs text-slate-300 mt-0.5">
@@ -1714,7 +1774,7 @@ export default function StudentDashboard() {
                   <button
                     onClick={handleEnrollOrBuy}
                     disabled={enrollingCourse || coursePaymentBusy}
-                    className="flex-shrink-0 px-6 py-2.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-sm font-bold rounded-xl shadow-md transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="flex-shrink-0 px-6 py-2.5 fp-primary-btn text-white text-sm font-bold rounded-xl shadow-md transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {coursePaymentBusy
                       ? "Adding to Cart..."
@@ -1729,7 +1789,7 @@ export default function StudentDashboard() {
             </div>
           </div>
         ) : (
-          <p className="text-slate-500 text-center py-10">Course not found</p>
+          <p className="fp-muted text-center py-10">Course not found</p>
         )}
       </div>
     );
@@ -1751,7 +1811,7 @@ export default function StudentDashboard() {
       { label: "Average Progress", value: avgProgress + "%", sub: "Overall", icon: TrendingUp, bg: "bg-violet-50", iconColor: "text-violet-600", border: "border-violet-100" },
     ];
     const gradSet = [
-      { bg: "from-[#0B2545] to-[#13315c]", accent: "#00A86B" },
+      { bg: "from-[#334155] to-[#1e293b]", accent: "#8B5CF6" },
       { bg: "from-[#134e4a] to-[#0f766e]", accent: "#34d399" },
       { bg: "from-[#1e1b4b] to-[#312e81]", accent: "#818cf8" },
       { bg: "from-[#450a0a] to-[#7f1d1d]", accent: "#f87171" },
@@ -1783,10 +1843,10 @@ export default function StudentDashboard() {
 
     const getActivityIcon = (type) => {
       const t = (type || "").toLowerCase();
-      if (t === "lesson") return <BookOpenCheck size={16} className="text-[#00A86B]" />;
+      if (t === "lesson") return <BookOpenCheck size={16} className="text-[#8B5CF6]" />;
       if (t === "mocktest" || t === "mock_test" || t === "test") return <NotebookPen size={16} className="text-blue-600" />;
       if (t === "coding" || t === "programming") return <Code size={16} className="text-violet-600" />;
-      return <Activity size={16} className="text-slate-500" />;
+      return <Activity size={16} className="fp-muted" />;
     };
 
     const getActivityIconBg = (type) => {
@@ -1794,7 +1854,7 @@ export default function StudentDashboard() {
       if (t === "lesson") return "bg-emerald-50";
       if (t === "mocktest" || t === "mock_test" || t === "test") return "bg-blue-50";
       if (t === "coding" || t === "programming") return "bg-violet-50";
-      return "bg-slate-50";
+      return "bg-[var(--fp-surface-soft)]";
     };
 
     const filteredActivity = learningActivity.filter((item) => {
@@ -1808,7 +1868,7 @@ export default function StudentDashboard() {
 
     return (
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
-        {/* <div className="bg-gradient-to-r from-[#0B2545] to-[#13315c] rounded-2xl p-3 sm:p-4 text-white shadow-lg">
+        {/* <div className="bg-gradient-to-r from-[#334155] to-[#1e293b] rounded-2xl p-3 sm:p-4 text-white shadow-lg">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <h1 className="text-base sm:text-lg lg:text-xl font-bold">{greet}, {dashboardFirstName}!</h1>
@@ -1821,7 +1881,7 @@ export default function StudentDashboard() {
           </div>
         </div> */}
         <div>
-          <h2 className="text-lg font-bold text-[#0B2545] mb-3">Learning Statistics</h2>
+          <h2 className="text-lg font-bold fp-text mb-3">Learning Statistics</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {dashStats.map((stat, idx) => {
               const Icon = stat.icon;
@@ -1829,10 +1889,10 @@ export default function StudentDashboard() {
                 <div key={idx} className={"bg-white rounded-xl p-4 sm:p-5 border " + stat.border + " shadow-sm hover:shadow-md transition-all duration-200 h-full"}>
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <div className={"w-10 h-10 rounded-lg " + stat.bg + " flex items-center justify-center"}><Icon size={20} className={stat.iconColor} /></div>
-                    <p className="text-2xl sm:text-3xl font-bold text-[#0B2545]">{stat.value}</p>
+                    <p className="text-2xl sm:text-3xl font-bold fp-text">{stat.value}</p>
                   </div>
-                  <p className="text-sm font-semibold text-slate-700">{stat.label}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{stat.sub}</p>
+                  <p className="text-sm font-semibold fp-text">{stat.label}</p>
+                  <p className="text-xs fp-muted mt-0.5">{stat.sub}</p>
                 </div>
               );
             })}
@@ -1841,49 +1901,49 @@ export default function StudentDashboard() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           <div className="xl:col-span-2 space-y-6">
             {dashContinueCourse ? (
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+              <div className="fp-card overflow-hidden hover:shadow-md transition-shadow">
                 <div className="p-4 sm:p-6">
-                  <h2 className="text-lg font-bold text-[#0B2545] mb-4">Continue Learning</h2>
+                  <h2 className="text-lg font-bold fp-text mb-4">Continue Learning</h2>
                   <div className="flex flex-col sm:flex-row gap-4">
-                    <div className="w-full sm:w-48 lg:w-56 shrink-0 aspect-video rounded-xl overflow-hidden bg-slate-100">
-                      {dashContinueCourse.thumbnailUrl ? <img src={dashContinueCourse.thumbnailUrl} alt={dashContinueCourse.title} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gradient-to-br from-[#0B2545] to-[#00A86B] flex items-center justify-center"><span className="text-3xl font-black text-white">{(dashContinueCourse.title || "C").charAt(0)}</span></div>}
+                    <div className="w-full sm:w-48 lg:w-56 shrink-0 aspect-video rounded-xl overflow-hidden bg-[var(--fp-surface-soft)]">
+                      {dashContinueCourse.thumbnailUrl ? <img src={dashContinueCourse.thumbnailUrl} alt={dashContinueCourse.title} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-gradient-to-br from-[var(--fp-text)] to-[#8B5CF6] flex items-center justify-center"><span className="text-3xl font-black text-white">{(dashContinueCourse.title || "C").charAt(0)}</span></div>}
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col">
-                      <h3 className="text-base sm:text-lg font-bold text-[#0B2545] leading-snug">{dashContinueCourse.title}</h3>
-                      <span className={"mt-2 inline-flex w-fit px-2.5 py-1 rounded-full text-xs font-semibold " + (stc[dashContinueCourse.enrollmentStatus] || "bg-slate-100 text-slate-600")}>{dashContinueCourse.enrollmentStatus ? dashContinueCourse.enrollmentStatus.replace("_", " ") : ""}</span>
+                      <h3 className="text-base sm:text-lg font-bold fp-text leading-snug">{dashContinueCourse.title}</h3>
+                      <span className={"mt-2 inline-flex w-fit px-2.5 py-1 rounded-full text-xs font-semibold " + (stc[dashContinueCourse.enrollmentStatus] || "bg-[var(--fp-surface-soft)] fp-muted")}>{dashContinueCourse.enrollmentStatus ? dashContinueCourse.enrollmentStatus.replace("_", " ") : ""}</span>
                       <div className="mt-4">
-                        <div className="flex items-center justify-between text-xs mb-1.5"><span className="text-slate-600 font-medium">Completion</span><span className="text-[#00A86B] font-bold">{dashContinueCourse.progressPercentage || 0}%</span></div>
-                        <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden"><div className="bg-[#00A86B] h-2 rounded-full transition-all duration-500" style={{ width: (dashContinueCourse.progressPercentage || 0) + "%" }} /></div>
+                        <div className="flex items-center justify-between text-xs mb-1.5"><span className="fp-muted font-medium">Completion</span><span className="text-[#8B5CF6] font-bold">{dashContinueCourse.progressPercentage || 0}%</span></div>
+                        <div className="w-full bg-[var(--fp-surface-soft)] rounded-full h-2 overflow-hidden"><div className="bg-[#8B5CF6] h-2 rounded-full transition-all duration-500" style={{ width: (dashContinueCourse.progressPercentage || 0) + "%" }} /></div>
                       </div>
-                      <button onClick={() => openCourseDetail(dashContinueCourse.courseId)} className="mt-auto pt-4 inline-flex items-center gap-2 bg-[#00A86B] hover:bg-[#008f5a] text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 w-fit"><PlayCircle size={18} />Continue Learning<ArrowRight size={16} /></button>
+                      <button onClick={() => openCourseDetail(dashContinueCourse.courseId)} className="mt-auto pt-4 inline-flex items-center gap-2 fp-primary-btn text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 w-fit"><PlayCircle size={18} />Continue Learning<ArrowRight size={16} /></button>
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 sm:p-8 text-center">
+              <div className="fp-card p-6 sm:p-8 text-center">
                 <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                <h2 className="text-lg font-bold text-[#0B2545] mb-2">Start your learning journey</h2>
-                <p className="text-sm text-slate-600 mb-6 max-w-md mx-auto">Browse the course catalog and enroll in a course to get started.</p>
-                <button onClick={() => navigate("/courses")} className="inline-flex items-center gap-2 bg-[#00A86B] hover:bg-[#008f5a] text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200">Browse Courses<ArrowRight size={16} /></button>
+                <h2 className="text-lg font-bold fp-text mb-2">Start your learning journey</h2>
+                <p className="text-sm fp-muted mb-6 max-w-md mx-auto">Browse the course catalog and enroll in a course to get started.</p>
+                <button onClick={() => navigate("/courses")} className="inline-flex items-center gap-2 fp-primary-btn text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200">Browse Courses<ArrowRight size={16} /></button>
               </div>
             )}
 
             {enrollments.length > 0 && (
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+              <div className="fp-card overflow-hidden">
                 <div className="p-4 sm:p-6">
-                  <div className="flex items-center justify-between mb-4"><h2 className="text-lg font-bold text-[#0B2545]">My Courses</h2><button onClick={() => navigate("/StudentDashboard/my-courses")} className="text-sm text-[#00A86B] font-medium hover:underline flex items-center gap-1">View All <ChevronRight size={16} /></button></div>
+                  <div className="flex items-center justify-between mb-4"><h2 className="text-lg font-bold fp-text">My Courses</h2><button onClick={() => navigate("/StudentDashboard/my-courses")} className="text-sm text-[#8B5CF6] font-medium hover:underline flex items-center gap-1">View All <ChevronRight size={16} /></button></div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {enrollments.slice(0, 4).map((course, i) => {
                       const grad = gradSet[i % gradSet.length];
                       const levelStyle = lvl[course.level] || lvl.BEGINNER;
                       return (
-                        <div key={course.courseId} className="rounded-xl border border-slate-100 overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer group hover:border-[#00A86B]/30 flex flex-col" onClick={() => openCourseDetail(course.courseId)}>
-                          <div className="aspect-video relative overflow-hidden bg-slate-100">{course.thumbnailUrl ? <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" /> : <div className={"w-full h-full bg-gradient-to-br " + grad.bg + " flex items-center justify-center"}><span className="text-2xl font-black" style={{ color: grad.accent }}>{(course.title||"C").charAt(0)}</span></div>}</div>
+                        <div key={course.courseId} className="rounded-xl border fp-divider border overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer group hover:border-[#8B5CF6]/30 flex flex-col" onClick={() => openCourseDetail(course.courseId)}>
+                          <div className="aspect-video relative overflow-hidden bg-[var(--fp-surface-soft)]">{course.thumbnailUrl ? <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" /> : <div className={"w-full h-full bg-gradient-to-br " + grad.bg + " flex items-center justify-center"}><span className="text-2xl font-black" style={{ color: grad.accent }}>{(course.title||"C").charAt(0)}</span></div>}</div>
                           <div className="p-4 flex flex-col flex-1">
-                            <h3 className="text-sm font-bold text-[#0B2545] leading-snug line-clamp-2 group-hover:text-[#00A86B] transition-colors">{course.title}</h3>
-                            <div className="mt-2 flex flex-wrap items-center gap-2">{course.level && <span className={"text-[10px] font-semibold px-2 py-0.5 rounded " + levelStyle.bg + " " + levelStyle.text}>{course.level}</span>}{course.enrollmentStatus && <span className={"text-[10px] font-semibold px-2 py-0.5 rounded-full " + (stc[course.enrollmentStatus]||"bg-slate-100 text-slate-600")}>{course.enrollmentStatus.replace("_"," ")}</span>}</div>
-                            <div className="mt-auto pt-3"><div className="flex items-center justify-between text-xs mb-1"><span className="text-slate-600">Progress</span><span className="font-semibold text-[#00A86B]">{course.progressPercentage||0}%</span></div><div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden"><div className="h-1.5 rounded-full bg-[#00A86B]" style={{ width: (course.progressPercentage||0)+"%" }} /></div><button className="mt-2 w-full text-center text-xs font-semibold text-[#00A86B] hover:underline">Continue</button></div>
+                            <h3 className="text-sm font-bold fp-text leading-snug line-clamp-2 group-hover:text-[#8B5CF6] transition-colors">{course.title}</h3>
+                            <div className="mt-2 flex flex-wrap items-center gap-2">{course.level && <span className={"text-[10px] font-semibold px-2 py-0.5 rounded " + levelStyle.bg + " " + levelStyle.text}>{course.level}</span>}{course.enrollmentStatus && <span className={"text-[10px] font-semibold px-2 py-0.5 rounded-full " + (stc[course.enrollmentStatus]||"bg-[var(--fp-surface-soft)] fp-muted")}>{course.enrollmentStatus.replace("_"," ")}</span>}</div>
+                            <div className="mt-auto pt-3"><div className="flex items-center justify-between text-xs mb-1"><span className="fp-muted">Progress</span><span className="font-semibold text-[#8B5CF6]">{course.progressPercentage||0}%</span></div><div className="w-full bg-[var(--fp-surface-soft)] rounded-full h-1.5 overflow-hidden"><div className="h-1.5 rounded-full bg-[#8B5CF6]" style={{ width: (course.progressPercentage||0)+"%" }} /></div><button className="mt-2 w-full text-center text-xs font-semibold text-[#8B5CF6] hover:underline">Continue</button></div>
                           </div>
                         </div>
                       );
@@ -1894,11 +1954,11 @@ export default function StudentDashboard() {
             )}
           </div>
           <div className="space-y-6">
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="fp-card overflow-hidden">
               <div className="p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <div><h2 className="text-base font-bold text-[#0B2545]">My Learning Activity</h2><p className="text-xs text-slate-500 mt-0.5">Track your recent learning progress</p></div>
-                  <Activity size={18} className="text-slate-400" />
+                  <div><h2 className="text-base font-bold fp-text">My Learning Activity</h2><p className="text-xs fp-muted mt-0.5">Track your recent learning progress</p></div>
+                  <Activity size={18} className="fp-muted" />
                 </div>
                 <div className="flex flex-wrap items-center gap-2 mb-4">
                   {[
@@ -1910,16 +1970,16 @@ export default function StudentDashboard() {
                     <button
                       key={tab.key}
                       onClick={() => setLearningActivityFilter(tab.key)}
-                      className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${learningActivityFilter === tab.key ? "bg-[#00A86B] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+                      className={`px-2.5 py-1 text-xs font-medium rounded-lg transition-colors ${learningActivityFilter === tab.key ? "fp-primary-btn text-white" : "bg-[var(--fp-surface-soft)] fp-muted hover:bg-slate-200"}`}
                     >
                       {tab.label}
                     </button>
                   ))}
                 </div>
                 {learningActivityLoading ? (
-                  <div className="flex items-center justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#00A86B]" /></div>
+                  <div className="flex items-center justify-center py-8"><div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#8B5CF6]" /></div>
                 ) : filteredActivity.length === 0 ? (
-                  <div className="text-center py-8"><Activity className="w-10 h-10 text-slate-300 mx-auto mb-2" /><p className="text-sm text-slate-500">No learning activity yet</p><p className="text-xs text-slate-400 mt-1">Start learning to see your recent activities</p></div>
+                  <div className="text-center py-8"><Activity className="w-10 h-10 text-slate-300 mx-auto mb-2" /><p className="text-sm fp-muted">No learning activity yet</p><p className="text-xs fp-muted mt-1">Start learning to see your recent activities</p></div>
                 ) : (
                   <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
                     {filteredActivity.slice(0, 20).map((item, idx) => (
@@ -1932,18 +1992,18 @@ export default function StudentDashboard() {
                             // try to open via course if possible - fallback to dashboard
                           }
                         }}
-                        className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border border-slate-100 hover:border-[#00A86B]/40 hover:bg-slate-50/50 transition-all ${item.targetUrl ? "cursor-pointer" : "cursor-default"}`}
+                        className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border fp-divider border hover:border-[#8B5CF6]/40 hover:bg-[var(--fp-surface-soft)]/50 transition-all ${item.targetUrl ? "cursor-pointer" : "cursor-default"}`}
                       >
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${getActivityIconBg(item.type)}`}>
                           {getActivityIcon(item.type)}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm font-semibold text-[#0B2545] line-clamp-1">{item.title || item.action || "Activity"}</p>
-                            <span className="text-[11px] text-slate-400 flex-shrink-0">{formatRelativeTime(item.occurredAt)}</span>
+                            <p className="text-sm font-semibold fp-text line-clamp-1">{item.title || item.action || "Activity"}</p>
+                            <span className="text-[11px] fp-muted flex-shrink-0">{formatRelativeTime(item.occurredAt)}</span>
                           </div>
-                          {item.description && <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{item.description}</p>}
-                          {item.action && item.title && item.action !== item.title && <p className="text-[11px] text-slate-400 mt-0.5">{item.action}</p>}
+                          {item.description && <p className="text-xs fp-muted mt-0.5 line-clamp-2">{item.description}</p>}
+                          {item.action && item.title && item.action !== item.title && <p className="text-[11px] fp-muted mt-0.5">{item.action}</p>}
                         </div>
                         {item.targetUrl && <ChevronRight size={14} className="text-slate-300 mt-1 flex-shrink-0" />}
                       </button>
@@ -1951,8 +2011,8 @@ export default function StudentDashboard() {
                   </div>
                 )}
                 {filteredActivity.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-slate-100">
-                    <button onClick={() => navigate("/StudentDashboard/my-courses")} className="w-full text-center text-sm text-[#00A86B] font-medium hover:underline">View All</button>
+                  <div className="mt-3 pt-3 border-t fp-divider border">
+                    <button onClick={() => navigate("/StudentDashboard/my-courses")} className="w-full text-center text-sm text-[#8B5CF6] font-medium hover:underline">View All</button>
                   </div>
                 )}
               </div>
@@ -1960,18 +2020,18 @@ export default function StudentDashboard() {
 
             
 
-                        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                        <div className="fp-card overflow-hidden">
               <div className="p-4 sm:p-5">
-                <div className="flex items-center justify-between mb-3"><h2 className="text-base font-bold text-[#0B2545] flex items-center gap-2"><Briefcase size={18} className="text-[#00A86B]" />My Interview Kits</h2><button onClick={() => navigate("/StudentDashboard/interview-kits")} className="text-xs text-[#00A86B] font-medium hover:underline flex items-center gap-1 shrink-0">View All <ChevronRight size={14} /></button></div>
+                <div className="flex items-center justify-between mb-3"><h2 className="text-base font-bold fp-text flex items-center gap-2"><Briefcase size={18} className="text-[#8B5CF6]" />My Interview Kits</h2><button onClick={() => navigate("/StudentDashboard/interview-kits")} className="text-xs text-[#8B5CF6] font-medium hover:underline flex items-center gap-1 shrink-0">View All <ChevronRight size={14} /></button></div>
                 {myInterviewKits.length > 0 ? (
-                  <div className="space-y-2">{myInterviewKits.map((kit, idx) => { const kitStatus = kit.enrollmentStatus || kit.status; return (<button key={kit.enrollmentId||idx} onClick={() => navigate("/StudentDashboard/interview-kits")} className="w-full flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-[#00A86B]/30 hover:shadow-sm transition-all text-left"><div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#422006] to-[#78350f] flex items-center justify-center shrink-0"><Briefcase size={18} className="text-amber-300" /></div><div className="flex-1 min-w-0"><p className="text-sm font-semibold text-[#0B2545] line-clamp-1">{kit.kitName||kit.name}</p>{kitStatus && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 mt-1 inline-block">{String(kitStatus).replace(/_/g," ")}</span>}</div><ArrowRight size={16} className="text-slate-400 shrink-0" /></button>);})}</div>
+                  <div className="space-y-2">{myInterviewKits.map((kit, idx) => { const kitStatus = kit.enrollmentStatus || kit.status; return (<button key={kit.enrollmentId||idx} onClick={() => navigate("/StudentDashboard/interview-kits")} className="w-full flex items-center gap-3 p-3 rounded-xl border fp-divider border hover:border-[#8B5CF6]/30 hover:shadow-sm transition-all text-left"><div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#422006] to-[#78350f] flex items-center justify-center shrink-0"><Briefcase size={18} className="text-amber-300" /></div><div className="flex-1 min-w-0"><p className="text-sm font-semibold fp-text line-clamp-1">{kit.kitName||kit.name}</p>{kitStatus && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 mt-1 inline-block">{String(kitStatus).replace(/_/g," ")}</span>}</div><ArrowRight size={16} className="fp-muted shrink-0" /></button>);})}</div>
                 ) : (
-                  <div className="text-center py-4"><Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-2" /><p className="text-sm text-slate-500 mb-3">No interview kits enrolled</p><button onClick={() => navigate("/StudentDashboard/interview-kits")} className="inline-flex items-center gap-1.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Explore Kits <ArrowRight size={14} /></button></div>
+                  <div className="text-center py-4"><Briefcase className="w-10 h-10 text-slate-300 mx-auto mb-2" /><p className="text-sm fp-muted mb-3">No interview kits enrolled</p><button onClick={() => navigate("/StudentDashboard/interview-kits")} className="inline-flex items-center gap-1.5 fp-primary-btn text-white text-xs font-semibold px-4 py-2 rounded-xl transition-colors">Explore Kits <ArrowRight size={14} /></button></div>
                 )}
               </div>
             </div>
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              <div className="p-4 sm:p-5"><h2 className="text-base font-bold text-[#0B2545] flex items-center gap-2 mb-3"><Code2 size={18} className="text-[#00A86B]" />Programming Practice</h2><div className="flex items-start gap-3"><div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0"><Code2 size={20} className="text-blue-600" /></div><div className="min-w-0 flex-1"><p className="text-sm text-slate-600 leading-relaxed mb-3">Sharpen your coding skills with hands-on practice problems.</p><button onClick={() => navigate("/StudentDashboard/programming-questions")} className="w-full inline-flex items-center justify-center gap-2 bg-[#00A86B] hover:bg-[#008f5a] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">Practice Now <ArrowRight size={16} /></button></div></div></div>
+            <div className="fp-card overflow-hidden">
+              <div className="p-4 sm:p-5"><h2 className="text-base font-bold fp-text flex items-center gap-2 mb-3"><Code2 size={18} className="text-[#8B5CF6]" />Programming Practice</h2><div className="flex items-start gap-3"><div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0"><Code2 size={20} className="text-blue-600" /></div><div className="min-w-0 flex-1"><p className="text-sm fp-muted leading-relaxed mb-3">Sharpen your coding skills with hands-on practice problems.</p><button onClick={() => navigate("/StudentDashboard/programming-questions")} className="w-full inline-flex items-center justify-center gap-2 fp-primary-btn text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">Practice Now <ArrowRight size={16} /></button></div></div></div>
             </div>
           </div>
         </div>
@@ -1986,19 +2046,19 @@ export default function StudentDashboard() {
       <div className="p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Interview Kits</h1>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h1 className="text-2xl font-bold fp-text">Interview Kits</h1>
+            <p className="text-sm fp-muted mt-0.5">
               {enrolledKits.length} enrolled kit{enrolledKits.length !== 1 ? "s" : ""} � {publishedKits.length} available
             </p>
           </div>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 fp-muted" />
             <input
               type="text"
               placeholder="Search kits..."
               value={kitListSearch}
               onChange={(e) => setKitListSearch(e.target.value)}
-              className="pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00A86B]/20 focus:border-[#00A86B] w-48"
+              className="pl-9 pr-4 py-2 text-sm border fp-divider border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/20 focus:border-[#8B5CF6] w-48"
             />
           </div>
         </div>
@@ -2006,12 +2066,12 @@ export default function StudentDashboard() {
         {/* Enrolled Kits */}
         {enrolledKits.length > 0 && (
           <div>
-            <h2 className="font-semibold text-slate-800 mb-3">My Interview Kits</h2>
+            <h2 className="font-semibold fp-text mb-3">My Interview Kits</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {enrolledKits.map((kit) => (
                 <div
                   key={kit.kitId}
-                  className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
+                  className="fp-card overflow-hidden hover:shadow-md transition-shadow cursor-pointer"
                   onClick={() => openKitDetail(kit.kitId)}
                 >
                   <div className="h-24 flex items-center justify-center bg-gradient-to-br from-[#422006] to-[#78350f] relative">
@@ -2021,10 +2081,10 @@ export default function StudentDashboard() {
                     </span>
                   </div>
                   <div className="p-3">
-                    <p className="text-sm font-bold text-slate-800 leading-snug">{kit.name}</p>
+                    <p className="text-sm font-bold fp-text leading-snug">{kit.name}</p>
                     <div className="flex items-center gap-2 mt-1.5">
                       <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">{kit.level}</span>
-                      <span className="text-[10px] text-slate-400">{kit.price > 0 ? `?${kit.price}` : "Free"}</span>
+                      <span className="text-[10px] fp-muted">{kit.price > 0 ? `?${kit.price}` : "Free"}</span>
                     </div>
                   </div>
                 </div>
@@ -2035,52 +2095,52 @@ export default function StudentDashboard() {
 
         {/* Available Kits */}
         <div>
-          <h2 className="font-semibold text-slate-800 mb-3">Available Interview Kits</h2>
+          <h2 className="font-semibold fp-text mb-3">Available Interview Kits</h2>
           {(() => {
             const filteredAvailable = publishedKits.filter((k) => !enrolledKitIds.has(k.id) && (kitListSearch ? k.name?.toLowerCase().includes(kitListSearch.toLowerCase()) : true));
             return publishedKits.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
+            <div className="fp-card p-8 text-center">
               <Briefcase className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-              <h2 className="text-lg font-bold text-[#0B2545] mb-2">No kits available</h2>
-              <p className="text-sm text-slate-500">Interview kits will appear here once published.</p>
+              <h2 className="text-lg font-bold fp-text mb-2">No kits available</h2>
+              <p className="text-sm fp-muted">Interview kits will appear here once published.</p>
             </div>
           ) : filteredAvailable.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
+            <div className="fp-card p-8 text-center">
               <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-              <h2 className="text-lg font-bold text-[#0B2545] mb-2">No kits match "{kitListSearch}"</h2>
-              <p className="text-sm text-slate-500">Try a different search term.</p>
+              <h2 className="text-lg font-bold fp-text mb-2">No kits match "{kitListSearch}"</h2>
+              <p className="text-sm fp-muted">Try a different search term.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {filteredAvailable.map((kit) => (
                 <div
                   key={kit.id}
-                  className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow"
+                  className="fp-card overflow-hidden hover:shadow-md transition-shadow"
                 >
                   <div className="h-24 flex items-center justify-center bg-gradient-to-br from-[#422006] to-[#78350f]">
                     <Briefcase className="w-8 h-8 text-amber-300" />
                   </div>
                   <div className="p-4">
-                    <p className="text-sm font-bold text-slate-800 leading-snug">{kit.name}</p>
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">{kit.description || "No description"}</p>
+                    <p className="text-sm font-bold fp-text leading-snug">{kit.name}</p>
+                    <p className="text-xs fp-muted mt-1 line-clamp-2">{kit.description || "No description"}</p>
                     <div className="flex items-center gap-2 mt-2">
                       <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">{kit.level}</span>
-                      <span className="text-[10px] text-slate-400">{kit.questionCount || 0} questions</span>
+                      <span className="text-[10px] fp-muted">{kit.questionCount || 0} questions</span>
                     </div>
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-                      <span className="text-xs font-bold text-[#00A86B]">{kit.price > 0 ? `?${kit.price}` : "Free"}</span>
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t fp-divider border">
+                      <span className="text-xs font-bold text-[#8B5CF6]">{kit.price > 0 ? `?${kit.price}` : "Free"}</span>
                       {kit.price > 0 ? (
                         <button
                           onClick={() => handleEnrollOrBuyKit(kit)}
                           disabled={kitPaymentBusy === kit.id}
-                          className="px-3 py-1.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                          className="px-3 py-1.5 fp-primary-btn text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                           {kitPaymentBusy === kit.id ? "Processing..." : "Enroll Now"}
                         </button>
                       ) : (
                         <button
                           onClick={() => handleEnrollInKit(kit.id)}
-                          className="px-3 py-1.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-semibold rounded-lg transition-colors"
+                          className="px-3 py-1.5 fp-primary-btn text-white text-xs font-semibold rounded-lg transition-colors"
                         >
                           Enroll Free
                         </button>
@@ -2090,7 +2150,7 @@ export default function StudentDashboard() {
                 </div>
               ))}
               {publishedKits.every((k) => enrolledKitIds.has(k.id)) && enrolledKits.length > 0 && (
-                <div className="col-span-full text-center py-6 text-sm text-slate-400">
+                <div className="col-span-full text-center py-6 text-sm fp-muted">
                   You're enrolled in all available kits!
                 </div>
               )}
@@ -2124,18 +2184,18 @@ export default function StudentDashboard() {
     return (
       <div className="p-6 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Certificates</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-bold fp-text">Certificates</h1>
+          <p className="text-sm fp-muted mt-0.5">
             {unlockedCount} of {enrollments.length} certificate{enrollments.length === 1 ? "" : "s"} unlocked � complete a course to unlock its certificate
           </p>
         </div>
 
         {enrollments.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
+          <div className="fp-card p-8 text-center">
             <Award className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h2 className="text-lg font-bold text-[#0B2545] mb-2">No certificates yet</h2>
-            <p className="text-sm text-slate-500 mb-6 max-w-md mx-auto">Enroll in a course and complete it to earn a verified certificate of completion.</p>
-            <button onClick={() => navigate("/courses")} className="inline-flex items-center gap-2 bg-[#00A86B] hover:bg-[#008f5a] text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-200">Explore Courses</button>
+            <h2 className="text-lg font-bold fp-text mb-2">No certificates yet</h2>
+            <p className="text-sm fp-muted mb-6 max-w-md mx-auto">Enroll in a course and complete it to earn a verified certificate of completion.</p>
+            <button onClick={() => navigate("/courses")} className="inline-flex items-center gap-2 fp-primary-btn text-white font-semibold px-6 py-3 rounded-xl shadow-md hover:shadow-lg transition-all duration-200">Explore Courses</button>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2143,7 +2203,7 @@ export default function StudentDashboard() {
               const unlocked = course.enrollmentStatus === "COMPLETED";
               const progress = course.progressPercentage || 0;
               return (
-                <div key={course.courseId} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col">
+                <div key={course.courseId} className="fp-card overflow-hidden hover:shadow-md transition-shadow flex flex-col">
                   <div className="relative">
                     {unlocked ? (
                       <CertificateArt course={course} studentName={studentName} />
@@ -2154,44 +2214,44 @@ export default function StudentDashboard() {
                         </div>
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900/40 rounded-xl">
                           <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                            <Lock className="w-5 h-5 text-slate-700" />
+                            <Lock className="w-5 h-5 fp-text" />
                           </div>
                           <p className="text-xs font-bold text-white drop-shadow">Certificate Locked</p>
                           <div className="flex items-center gap-2 bg-white/90 rounded-full px-3 py-1">
                             <div className="w-20 bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                              <div className="h-1.5 rounded-full bg-[#00A86B]" style={{ width: `${progress}%` }} />
+                              <div className="h-1.5 rounded-full bg-[#8B5CF6]" style={{ width: `${progress}%` }} />
                             </div>
-                            <span className="text-[10px] font-semibold text-slate-700">{progress}%</span>
+                            <span className="text-[10px] font-semibold fp-text">{progress}%</span>
                           </div>
                           <p className="text-[10px] text-white/90 max-w-[200px] text-center">Complete 100% of this course to unlock your certificate</p>
                         </div>
                       </div>
                     )}
-                    <span className={`absolute top-2.5 right-2.5 text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shadow ${unlocked ? "bg-white/95 text-[#00A86B]" : "bg-slate-800/80 text-white"}`}>
+                    <span className={`absolute top-2.5 right-2.5 text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 shadow ${unlocked ? "bg-white/95 text-[#8B5CF6]" : "bg-slate-800/80 text-white"}`}>
                       {unlocked ? <BadgeCheck className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
                       {unlocked ? "Unlocked" : "Locked"}
                     </span>
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
-                    <p className="text-sm font-bold text-slate-800 leading-snug line-clamp-2">{course.title}</p>
+                    <p className="text-sm font-bold fp-text leading-snug line-clamp-2">{course.title}</p>
                     <div className="flex items-center gap-2 mt-1.5">
                       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${unlocked ? "bg-green-50 text-green-600" : "bg-amber-50 text-amber-600"}`}>
                         {course.enrollmentStatus?.replace("_", " ") || "ENROLLED"}
                       </span>
-                      <span className="text-[10px] text-slate-400">{progress}%</span>
+                      <span className="text-[10px] fp-muted">{progress}%</span>
                     </div>
                     <div className="mt-3">
                       {unlocked ? (
                         <div className="flex gap-2">
-                          <button onClick={() => setViewingCertificate(course)} className="flex-1 px-3 py-2 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5">
+                          <button onClick={() => setViewingCertificate(course)} className="flex-1 px-3 py-2 fp-primary-btn text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5">
                             <Award className="w-3.5 h-3.5" /> View Certificate
                           </button>
-                          <button onClick={() => handleDownloadCertificate(course)} title="Download PDF" className="px-3 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center">
+                          <button onClick={() => handleDownloadCertificate(course)} title="Download PDF" className="px-3 py-2 border fp-divider border hover:bg-[var(--fp-surface-soft)] fp-muted text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center">
                             <Download className="w-4 h-4" />
                           </button>
                         </div>
                       ) : (
-                        <button onClick={() => openCourseDetail(course.courseId)} className="w-full px-3 py-2 border border-slate-200 hover:border-[#00A86B] hover:text-[#00A86B] text-slate-600 text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5">
+                        <button onClick={() => openCourseDetail(course.courseId)} className="w-full px-3 py-2 border fp-divider border hover:border-[#8B5CF6] hover:text-[#8B5CF6] fp-muted text-xs font-bold rounded-xl transition-colors inline-flex items-center justify-center gap-1.5">
                           <Play className="w-3.5 h-3.5" /> Complete Course to Unlock
                         </button>
                       )}
@@ -2209,23 +2269,23 @@ export default function StudentDashboard() {
           return (
             <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setViewingCertificate(null)}>
               <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
-                <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                <div className="flex items-center justify-between px-5 py-4 border-b fp-divider border">
                   <div>
-                    <h2 className="font-bold text-[#0B2545]">Certificate of Completion</h2>
-                    <p className="text-xs text-slate-500">{course.title}</p>
+                    <h2 className="font-bold fp-text">Certificate of Completion</h2>
+                    <p className="text-xs fp-muted">{course.title}</p>
                   </div>
-                  <button onClick={() => setViewingCertificate(null)} className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 transition-colors">
+                  <button onClick={() => setViewingCertificate(null)} className="w-8 h-8 rounded-full hover:bg-[var(--fp-surface-soft)] flex items-center justify-center fp-muted transition-colors">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="p-5">
                   <CertificateArt course={course} studentName={studentName} large />
                 </div>
-                <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-slate-100">
-                  <p className="text-[10px] text-slate-400 font-mono">{issuedId}</p>
+                <div className="flex items-center justify-between gap-3 px-5 py-4 border-t fp-divider border">
+                  <p className="text-[10px] fp-muted font-mono">{issuedId}</p>
                   <div className="flex gap-2">
-                    <button onClick={() => setViewingCertificate(null)} className="px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold rounded-xl transition-colors">Close</button>
-                    <button onClick={() => handleDownloadCertificate(course)} className="px-4 py-2 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5">
+                    <button onClick={() => setViewingCertificate(null)} className="px-4 py-2 border fp-divider border hover:bg-[var(--fp-surface-soft)] fp-muted text-xs font-bold rounded-xl transition-colors">Close</button>
+                    <button onClick={() => handleDownloadCertificate(course)} className="px-4 py-2 fp-primary-btn text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5">
                       <Download className="w-3.5 h-3.5" /> Download
                     </button>
                   </div>
@@ -2248,38 +2308,38 @@ export default function StudentDashboard() {
     <div className="p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">My Courses</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-bold fp-text">My Courses</h1>
+          <p className="text-sm fp-muted mt-0.5">
             {enrollments.length} enrolled course{enrollments.length !== 1 ? "s" : ""} � {availableCourses.length} available
           </p>
         </div>
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input type="text" placeholder="Search courses..." value={courseSearch} onChange={(e) => setCourseSearch(e.target.value)} className="pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00A86B]/20 focus:border-[#00A86B] w-48" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 fp-muted" />
+          <input type="text" placeholder="Search courses..." value={courseSearch} onChange={(e) => setCourseSearch(e.target.value)} className="pl-9 pr-4 py-2 text-sm border fp-divider border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/20 focus:border-[#8B5CF6] w-48" />
         </div>
       </div>
 
       {/* Enrolled Courses */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
-          <h2 className="font-semibold text-slate-800">
+          <h2 className="font-semibold fp-text">
             My Courses
-            <span className="ml-2 text-[11px] font-semibold text-[#00A86B] bg-[#00A86B]/10 px-2 py-0.5 rounded-full">{enrollments.length}</span>
+            <span className="ml-2 text-[11px] font-semibold text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-full">{enrollments.length}</span>
           </h2>
           <div className="flex gap-2">
             {["ALL", "IN_PROGRESS", "COMPLETED"].map((f) => (
-              <button key={f} onClick={() => setMyCoursesFilter(f)} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${myCoursesFilter === f ? "bg-[#00A86B] text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
+              <button key={f} onClick={() => setMyCoursesFilter(f)} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${myCoursesFilter === f ? "fp-primary-btn text-white" : "bg-white border fp-divider border fp-muted hover:bg-[var(--fp-surface-soft)]"}`}>
                 {f === "ALL" ? "All" : f === "IN_PROGRESS" ? "In Progress" : "Completed"}
               </button>
             ))}
           </div>
         </div>
         {filteredMyCourses.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
+          <div className="fp-card p-8 text-center">
             <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h2 className="text-lg font-bold text-[#0B2545] mb-2">{enrollments.length === 0 ? "No courses yet" : "No courses match your filter"}</h2>
-            <p className="text-sm text-slate-500 mb-6 max-w-md mx-auto">{enrollments.length === 0 ? "Explore the available courses below and start learning today." : "Try a different filter or search term."}</p>
-            {enrollments.length === 0 && <button onClick={() => navigate("/courses")} className="inline-flex items-center gap-2 bg-[#00A86B] hover:bg-[#008f5a] text-white font-semibold px-6 py-3 rounded-xl transition-all">Browse Courses</button>}
+            <h2 className="text-lg font-bold fp-text mb-2">{enrollments.length === 0 ? "No courses yet" : "No courses match your filter"}</h2>
+            <p className="text-sm fp-muted mb-6 max-w-md mx-auto">{enrollments.length === 0 ? "Explore the available courses below and start learning today." : "Try a different filter or search term."}</p>
+            {enrollments.length === 0 && <button onClick={() => navigate("/courses")} className="inline-flex items-center gap-2 fp-primary-btn text-white font-semibold px-6 py-3 rounded-xl transition-all">Browse Courses</button>}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2287,15 +2347,15 @@ export default function StudentDashboard() {
               const grad = COURSE_GRADIENTS[i % COURSE_GRADIENTS.length];
               const levelStyle = LEVEL_COLORS[course.level] || LEVEL_COLORS.BEGINNER;
               return (
-                <div key={course.courseId} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow cursor-pointer" onClick={() => openCourseDetail(course.courseId)}>
+                <div key={course.courseId} className="fp-card overflow-hidden hover:shadow-md transition-shadow cursor-pointer" onClick={() => openCourseDetail(course.courseId)}>
                   <div className="h-36 flex items-center justify-center relative overflow-hidden">
                     {course.thumbnailUrl ? <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover" /> : <div className={`w-full h-full bg-gradient-to-br ${grad.bg} flex items-center justify-center`}><span className="text-3xl font-black" style={{ color: grad.accent }}>{(course.title || "C").charAt(0)}</span></div>}
-                    <span className={`absolute top-3 right-3 text-[10px] font-semibold px-2.5 py-1 rounded-full ${STATUS_COLORS[course.enrollmentStatus] || "bg-slate-100 text-slate-500"}`}>{course.enrollmentStatus?.replace("_", " ")}</span>
+                    <span className={`absolute top-3 right-3 text-[10px] font-semibold px-2.5 py-1 rounded-full ${STATUS_COLORS[course.enrollmentStatus] || "bg-[var(--fp-surface-soft)] fp-muted"}`}>{course.enrollmentStatus?.replace("_", " ")}</span>
                   </div>
                   <div className="p-4">
-                    <p className="text-sm font-bold text-slate-800 leading-snug line-clamp-2">{course.title}</p>
+                    <p className="text-sm font-bold fp-text leading-snug line-clamp-2">{course.title}</p>
                     <div className="flex items-center gap-2 mt-2">{course.level && <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${levelStyle.bg} ${levelStyle.text}`}>{course.level}</span>}</div>
-                    <div className="mt-3 flex items-center gap-2"><div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden"><div className="h-2 rounded-full bg-[#00A86B]" style={{ width: `${course.progressPercentage || 0}%` }} /></div><span className="text-xs font-medium text-slate-500 shrink-0">{course.progressPercentage || 0}%</span></div>
+                    <div className="mt-3 flex items-center gap-2"><div className="flex-1 bg-[var(--fp-surface-soft)] rounded-full h-2 overflow-hidden"><div className="h-2 rounded-full bg-[#8B5CF6]" style={{ width: `${course.progressPercentage || 0}%` }} /></div><span className="text-xs font-medium fp-muted shrink-0">{course.progressPercentage || 0}%</span></div>
                   </div>
                 </div>
               );
@@ -2306,21 +2366,21 @@ export default function StudentDashboard() {
 
       {/* Available Courses */}
       <div>
-        <h2 className="font-semibold text-slate-800 mb-3">
+        <h2 className="font-semibold fp-text mb-3">
           Available Courses
-          <span className="ml-2 text-[11px] font-semibold text-[#00A86B] bg-[#00A86B]/10 px-2 py-0.5 rounded-full">{filteredAvailable.length}</span>
+          <span className="ml-2 text-[11px] font-semibold text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-full">{filteredAvailable.length}</span>
         </h2>
         {publishedCourses.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
+          <div className="fp-card p-8 text-center">
             <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h2 className="text-lg font-bold text-[#0B2545] mb-2">No available courses yet</h2>
-            <p className="text-sm text-slate-500">New courses will appear here once published.</p>
+            <h2 className="text-lg font-bold fp-text mb-2">No available courses yet</h2>
+            <p className="text-sm fp-muted">New courses will appear here once published.</p>
           </div>
         ) : filteredAvailable.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center">
+          <div className="fp-card p-8 text-center">
             <Search className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <h2 className="text-lg font-bold text-[#0B2545] mb-2">No courses match "{courseSearch}"</h2>
-            <p className="text-sm text-slate-500">Try a different search term.</p>
+            <h2 className="text-lg font-bold fp-text mb-2">No courses match "{courseSearch}"</h2>
+            <p className="text-sm fp-muted">Try a different search term.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2329,7 +2389,7 @@ export default function StudentDashboard() {
               const grad = COURSE_GRADIENTS[(i + 1) % COURSE_GRADIENTS.length];
               const levelStyle = LEVEL_COLORS[course.level] || LEVEL_COLORS.BEGINNER;
               return (
-                <div key={course.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <div key={course.id} className="fp-card overflow-hidden hover:shadow-md transition-shadow">
                   <div className="h-36 flex items-center justify-center relative overflow-hidden cursor-pointer" onClick={() => openCourseDetail(course.id)}>
                     {course.thumbnailUrl ? <img src={course.thumbnailUrl} alt={course.title} className="w-full h-full object-cover" /> : <div className={`w-full h-full bg-gradient-to-br ${grad.bg} flex items-center justify-center`}><span className="text-3xl font-black" style={{ color: grad.accent }}>{(course.title || "N").charAt(0)}</span></div>}
                     <span className="absolute top-3 right-3 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 flex items-center gap-1">
@@ -2337,21 +2397,21 @@ export default function StudentDashboard() {
                     </span>
                   </div>
                   <div className="p-4">
-                    <p className="text-sm font-bold text-slate-800 leading-snug line-clamp-2">{course.title}</p>
+                    <p className="text-sm font-bold fp-text leading-snug line-clamp-2">{course.title}</p>
                     <div className="flex items-center gap-2 mt-2">
                       {course.level && <span className={`text-[10px] font-semibold px-2 py-0.5 rounded ${levelStyle.bg} ${levelStyle.text}`}>{course.level}</span>}
-                      <span className="text-[10px] text-slate-400">{course.language || "English"}</span>
+                      <span className="text-[10px] fp-muted">{course.language || "English"}</span>
                     </div>
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t fp-divider border">
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-sm font-black text-[#0B2545]">?{enriched.price}</span>
+                        <span className="text-sm font-black fp-text">?{enriched.price}</span>
                         {enriched.originalPrice > (enriched.price || 0) && (
-                          <span className="text-[10px] text-slate-400 line-through">?{enriched.originalPrice}</span>
+                          <span className="text-[10px] fp-muted line-through">?{enriched.originalPrice}</span>
                         )}
                       </div>
                       <button
                         onClick={() => openCourseDetail(course.id)}
-                        className="px-3 py-1.5 bg-[#00A86B] hover:bg-[#008f5a] text-white text-xs font-semibold rounded-lg transition-colors"
+                        className="px-3 py-1.5 fp-primary-btn text-white text-xs font-semibold rounded-lg transition-colors"
                       >
                         View Course
                       </button>
