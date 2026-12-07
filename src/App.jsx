@@ -30,6 +30,7 @@ import CheckoutPage from "./pages/student/CheckoutPage";
 import EnrollmentSuccessPage from "./pages/student/EnrollmentSuccessPage";
 import StudentInvoicesPage from "./pages/student/StudentInvoicesPage";
 import LearningStateSync from "./components/LearningStateSync";
+import FoliopathChatbot from "./components/chatbot/FoliopathChatbot";
 
 function HomeRedirect() {
   const { isAuthenticated, role, loading } = useAuth();
@@ -226,6 +227,7 @@ function App() {
             }
           />
         </Routes>
+        <FoliopathChatbot />
       </BrowserRouter>
     </AuthProvider>
   );
